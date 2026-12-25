@@ -20,10 +20,14 @@
     --green:#1fd19b;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#030a13;color:var(--cream);font-family:"Noto Serif SC","Songti SC",Georgia,serif;user-select:none}
-  #scene-container{position:fixed;inset:0;z-index:0;touch-action:none}
+  html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 34%,#14434a 0%,#0a2836 38%,#051422 72%,#020810 100%);color:var(--cream);font-family:"Noto Serif SC","Songti SC",Georgia,serif;user-select:none}
+  #scene-container{position:fixed;inset:0;z-index:2;touch-action:none}
+  #danmakuLayer{position:fixed;left:0;top:0;width:50%;height:100%;z-index:1;overflow:hidden;pointer-events:none}
+  .dm-item{position:absolute;left:0;top:0;white-space:nowrap;padding:4px 13px;border-radius:999px;font-size:14px;font-weight:600;letter-spacing:.4px;font-family:"Noto Serif SC","PingFang SC","Microsoft YaHei",serif;will-change:transform;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+  @media (max-width:640px){#danmakuLayer{width:48%}.dm-item{font-size:12.5px;padding:3px 10px}}
   #scene-container canvas{display:block;width:100%;height:100%;outline:none}
-  .vignette{position:fixed;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse at 50% 46%,transparent 46%,rgba(1,5,12,.34) 78%,rgba(1,4,10,.72) 100%)}
+  .stars-bg{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.85}
+  .vignette{position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse at 50% 46%,transparent 46%,rgba(1,5,12,.34) 78%,rgba(1,4,10,.72) 100%)}
   .glass{
     background:linear-gradient(145deg,rgba(19,48,52,.62),rgba(6,18,26,.66));
     backdrop-filter:blur(16px) saturate(140%);
@@ -224,8 +228,8 @@
   .loader-bar-fill{width:0%;height:100%;background:linear-gradient(90deg,#dca038,#ffe9ad);border-radius:999px;transition:width .2s ease}
   .loader-pct{font-family:"Cinzel",Georgia,serif;font-size:13px;letter-spacing:2px;color:#f4d58d;margin-top:11px}
   .loader-star{font-size:56px;color:#ffd86b;text-shadow:0 0 35px rgba(255,196,70,.8);animation:spin 6s linear infinite}
-  .loader-title{font-family:"Noto Serif SC","Songti SC",serif;font-weight:600;font-size:30px;letter-spacing:2px;color:#ffe8ae;margin-top:16px}
-  .loader-sub{font-size:13px;letter-spacing:4px;color:rgba(255,238,198,.68);margin-top:8px}
+  .loader-title{font-family:"Noto Serif SC","Songti SC",serif;font-weight:600;font-size:clamp(18px,4.6vw,25px);letter-spacing:1px;line-height:1.4;color:#ffe8ae;margin:16px auto 0;text-align:center;white-space:nowrap;max-width:94vw}
+  .loader-sub{font-size:12px;letter-spacing:2px;color:rgba(255,238,198,.78);margin-top:10px;text-align:center;white-space:nowrap;max-width:94vw}
 
   @media (max-width:900px){
     .hint-pill{display:none}
@@ -259,6 +263,8 @@
 </head>
 <body>
 
+<div class="stars-bg" id="starsBg"></div>
+<div id="danmakuLayer"></div>
 <div id="scene-container"></div>
 <div class="vignette"></div>
 
@@ -2372,6 +2378,19 @@ function bootChristmas(){
     try{ return await idbOp('meta','readonly',os=>os.get('music')); }catch(e){ return null; }
   }
 
+  (function makeBgStars(){
+    const box=$('starsBg');if(!box) return;
+    let shadows=[];
+    for(let i=0;i<150;i++){
+      const x=(Math.random()*100).toFixed(2)+'vw', y=(Math.random()*95).toFixed(2)+'vh';
+      const c=i%5===0?'rgba(255,226,150,.75)':(i%3===0?'rgba(160,225,255,.6)':'rgba(255,255,255,.55)');
+      shadows.push(x+' '+y+' 0 0.5px '+c);
+    }
+    const dot=document.createElement('div');
+    dot.style.cssText='position:absolute;left:0;top:0;width:2px;height:2px;border-radius:50%;background:transparent;box-shadow:'+shadows.join(',');
+    box.appendChild(dot);
+  })();
+
   /* ================= 音乐播放器（单曲循环 Lonely Christmas · 仅播放/暂停） ================= */
   const audio=$('bgm');
   audio.muted=false;
@@ -2456,7 +2475,8 @@ function bootChristmas(){
   /* ================= 3D 场景 ================= */
   const container=$('scene-container');
   const isMobile=(window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || ('ontouchstart' in window && window.innerWidth<700);
-  const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:true});
+  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance',preserveDrawingBuffer:true});
+  renderer.setClearColor(0x000000,0);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,isMobile?1.25:2));
   renderer.setSize(window.innerWidth,window.innerHeight);
   renderer.toneMapping=THREE.ACESFilmicToneMapping;
@@ -2559,7 +2579,7 @@ function bootChristmas(){
   });
   const sky=new THREE.Mesh(new THREE.SphereGeometry(110,40,28),skyMat);
   sky.renderOrder=-10;
-  scene.add(sky);
+  // 天空由 CSS 夜空背景渲染，保持 3D 画布透明以便弹幕位于树的后面
 
   // 灯光（模拟夜晚室内暖色灯光 + 窗外冷色月光，冷暖对比更真实）
   scene.add(new THREE.AmbientLight(0x54687d,0.5));
@@ -3117,27 +3137,50 @@ function bootChristmas(){
   /* ================= 照片卡片系统 ================= */
   const slots=[];
   (function buildSlots(){
-    for(let i=0;i<100;i++){
-      const y=1.55+(i/99)*10.15+(Math.random()-0.5)*0.24;
-      const theta=i*2.39996323+(Math.random()-0.5)*0.22;
-      const r=treeRadiusAt(y)*1.03+0.92+Math.random()*0.22;
-      const pos=new THREE.Vector3(Math.cos(theta)*r,y,Math.sin(theta)*r);
-      const holder=new THREE.Object3D();
-      holder.position.copy(pos);
-      holder.lookAt(pos.x*2,y+(y<6?1.1:-0.35),pos.z*2);
-      holder.rotateZ((Math.random()-0.5)*0.3);
-      slots.push({pos,quat:holder.quaternion.clone(),usedBy:null});
+    const LEVELS=16, weights=[];
+    let sumW=0;
+    for(let l=0;l<LEVELS;l++){
+      const y=1.4+(l/(LEVELS-1))*10.55;
+      const w=treeRadiusAt(y); weights.push(w); sumW+=w;
     }
-    // 打乱槽位，照片先均匀挂满整棵树
-    for(let i=slots.length-1;i>0;i--){
-      const j=Math.floor(Math.random()*(i+1));
-      [slots[i],slots[j]]=[slots[j],slots[i]];
+    const counts=weights.map(w=>Math.max(2,Math.floor(w/sumW*99)));
+    let total=counts.reduce((a,b)=>a+b,0);
+    let guard=0;
+    while(total<99 && guard++<500){
+      let best=0,bestScore=-1;
+      for(let l=0;l<LEVELS;l++){
+        const score=weights[l]/(sumW)*99 - counts[l];
+        if(score>bestScore){bestScore=score;best=l;}
+      }
+      counts[best]++;total++;
+    }
+    guard=0;
+    while(total>99 && guard++<500){
+      let best=-1,bestC=2;
+      for(let l=0;l<LEVELS;l++) if(counts[l]>bestC){bestC=counts[l];best=l;}
+      if(best<0) break;
+      counts[best]--;total--;
+    }
+    let idx=0;
+    for(let l=0;l<LEVELS;l++){
+      const y=1.4+(l/(LEVELS-1))*10.55;
+      const n=counts[l];
+      for(let j=0;j<n && idx<99;j++,idx++){
+        const theta=(j/n)*Math.PI*2 + l*2.399963;
+        const r=treeRadiusAt(y)*0.95+0.98;
+        const pos=new THREE.Vector3(Math.cos(theta)*r,y+Math.sin(j*2.3+l)*0.05,Math.sin(theta)*r);
+        const holder=new THREE.Object3D();
+        holder.position.copy(pos);
+        holder.lookAt(pos.x*2,y+0.35,pos.z*2);
+        holder.rotateZ(Math.sin(idx*1.7)*0.08);
+        slots.push({pos,quat:holder.quaternion.clone(),usedBy:null});
+      }
     }
   })();
 
-  const sharedCardGeo=new THREE.PlaneGeometry(1.04,1.33);
-  const sharedBackGeo=new THREE.BoxGeometry(1.08,1.37,0.036);
-  const sharedStringGeo=new THREE.CylinderGeometry(0.009,0.009,0.58,5);
+  const sharedCardGeo=new THREE.PlaneGeometry(1.34,1.71);
+  const sharedBackGeo=new THREE.BoxGeometry(1.38,1.75,0.036);
+  const sharedStringGeo=new THREE.CylinderGeometry(0.009,0.009,0.62,5);
   const sharedPinGeo=new THREE.SphereGeometry(0.045,10,8);
   const sharedBackMat=new THREE.MeshStandardMaterial({color:0xd9a441,metalness:0.86,roughness:0.24});
   const sharedStringMat=new THREE.MeshStandardMaterial({color:0xe8c16c,metalness:0.7,roughness:0.35});
@@ -3234,6 +3277,14 @@ function bootChristmas(){
     ctx.fillText(txt,256,620);
   }
   for(let i=0;i<12;i++) placeholderTextures.push(makePlaceholderTexture(i));
+  const neutralCardTex=(function(){
+    const c=document.createElement('canvas');c.width=512;c.height=656;
+    const ctx=c.getContext('2d');
+    drawCardBase(ctx);
+    ctx.fillStyle='#eadfc8';roundRectPath(ctx,26,26,460,548,14);ctx.fill();
+    drawCardFooter(ctx,'Merry Christmas');
+    const t=new THREE.CanvasTexture(c);t.minFilter=THREE.LinearFilter;return t;
+  })();
 
   async function blobToCardTexture(item,photoBlob){
     const c=document.createElement('canvas');c.width=512;c.height=656;
@@ -3288,9 +3339,9 @@ function bootChristmas(){
     front.position.z=0.021;
     g.add(front);
     const str=new THREE.Mesh(sharedStringGeo,sharedStringMat);
-    str.position.set(0,0.94,-0.02);g.add(str);
+    str.position.set(0,1.14,-0.02);g.add(str);
     const pin=new THREE.Mesh(sharedPinGeo,sharedPinMat);
-    pin.position.set(0,1.2,-0.02);g.add(pin);
+    pin.position.set(0,1.42,-0.02);g.add(pin);
     const item={
       key,group:g,front,frontMat,texture:null,slotIndex,
       phase:Math.random()*Math.PI*2,activeAmt:0,scaleNow:1,
@@ -3341,12 +3392,11 @@ function bootChristmas(){
         if(free<0) return;
         item=createPhotoItem(d.key,free);
         photoItems.set(d.key,item);
-        // 图片下载完成前先显示相框装饰纹理，到位后平滑替换成真实照片
-        item.texture=placeholderTextures[idx%placeholderTextures.length];
+        item.texture=neutralCardTex;
         item.frontMat.map=item.texture;item.frontMat.needsUpdate=true;
         item.label=d.photo.label;item.caption=d.photo.caption;item.isPlaceholder=false;
       }
-      jobs.push(()=>loadOnePhoto(item,d.photo));
+      // 贴图由统一重试加载队列负责
     });
     rebuildPickList();
     return jobs;
@@ -3362,14 +3412,60 @@ function bootChristmas(){
     }finally{ clearTimeout(timer); }
   }
 
+  const photoStates=userPhotos.map(()=>({ok:false}));
+  window.__presetPhotos={total:userPhotos.length,loaded:0,failed:0,done:false};
+
+  async function loadOnePhoto(idx){
+    const photo=userPhotos[idx];
+    const item=photoItems.get('u_'+photo.id);
+    if(!item || photoStates[idx].ok) return;
+    try{
+      const blob=await fetchBlobTimeout(photo.url,45000);
+      await blobToCardTexture(item,blob);
+      photoStates[idx].ok=true;
+      window.__presetPhotos.loaded++;
+    }catch(err){
+      console.warn('照片本轮加载未完成，稍后重试：'+photo.name,err && err.message);
+    }
+    const doneOk=photoStates.filter(x=>x.ok).length;
+    const remaining=userPhotos.length-doneOk;
+    $('loaderPct').textContent=doneOk+' / '+userPhotos.length;
+    $('loaderBarFill').style.width=Math.round(doneOk/userPhotos.length*100)+'%';
+    $('loaderSub').textContent=remaining===0?'加载完成，正在点亮圣诞树…':(remaining<15?'即将完成，正在加载剩余 '+remaining+' 张…':'正在加载图片，马上点亮圣诞树…');
+  }
+
+  async function loadAllWithRetry(){
+    // 第一轮并发 5，避免移动端网络过载互相拖慢
+    for(let round=1;round<=12;round++){
+      const pending=[];
+      for(let i=0;i<userPhotos.length;i++) if(!photoStates[i].ok) pending.push(i);
+      if(!pending.length) break;
+      if(round>1) $('loaderSub').textContent='网络较慢，正在重试加载剩余 '+pending.length+' 张…';
+      let idx=0;
+      async function worker(){
+        while(idx<pending.length){
+          const my=idx++; await loadOnePhoto(pending[my]);
+        }
+      }
+      const ws=[];
+      for(let k=0;k<Math.min(round===1?5:4,pending.length);k++) ws.push(worker());
+      await Promise.all(ws);
+      if(photoStates.some(x=>!x.ok)) await new Promise(r=>setTimeout(r,900));
+    }
+    revealTreeWithAllPhotos();
+  }
+
   let allPhotosRevealed=false;
   function revealTreeWithAllPhotos(){
     if(allPhotosRevealed) return;
+    // 只有全部真实照片都加载成功才关闭加载页（极端兜底 150 秒才放行）
+    const allOk=photoStates.every(x=>x.ok);
+    if(!allOk && (performance.now()-(window.__loadStartTime||0))<150000) return;
     allPhotosRevealed=true;
-    const st=window.__presetPhotos;
+    window.__presetPhotos.done=true;
+    window.__presetPhotos.loaded=photoStates.filter(x=>x.ok).length;
     $('loaderSub').textContent='加载完成，正在点亮圣诞树…';
     $('loaderBarFill').style.width='100%';
-    $('loaderPct').textContent=(st.total-st.failed)+' / '+st.total;
     setTimeout(()=>{
       $('loadingOverlay').classList.add('done');
       camera.position.copy(introStartPos);
@@ -3378,50 +3474,15 @@ function bootChristmas(){
       if(audio.paused && playIntent){
         setTimeout(()=>toast('🎵 点一下屏幕或左上角唱片，开启《Lonely Christmas》',6000),600);
       }
-    },220);
+    },250);
   }
 
-  async function loadOnePhoto(item,photo){
-    let ok=false;
-    for(let attempt=0;attempt<2 && !ok;attempt++){
-      try{
-        const blob=await fetchBlobTimeout(photo.url,20000);
-        await blobToCardTexture(item,blob);
-        ok=true;
-        window.__presetPhotos.loaded++;
-      }catch(err){
-        if(attempt===1) console.warn('照片加载失败：'+photo.url,err);
-      }
-    }
-    if(!ok) window.__presetPhotos.failed++;
-    const st=window.__presetPhotos;
-    st.doneCount=(st.doneCount||0)+1;
-    const pct=Math.round(st.doneCount/st.total*100);
-    $('loaderSub').textContent='正在加载图片，马上点亮圣诞树…';
-    $('loaderPct').textContent=st.doneCount+' / '+st.total;
-    $('loaderBarFill').style.width=pct+'%';
-    if(st.doneCount>=st.total) revealTreeWithAllPhotos();
-  }
-
-  async function runPhotoJobs(jobs,concurrency){
-    let idx=0;
-    async function worker(){
-      while(idx<jobs.length){ const job=jobs[idx++]; await job(); }
-    }
-    const workers=[];
-    for(let i=0;i<Math.min(concurrency,jobs.length);i++) workers.push(worker());
-    await Promise.all(workers);
-    revealTreeWithAllPhotos();
-  }
-
+  window.__loadStartTime=performance.now();
   rebuildPickList();
   (function startPresetPhotos(){
-    window.__presetPhotos.total=userPhotos.length;
+    reconcilePhotos();
     $('loaderPct').textContent='0 / '+userPhotos.length;
-    const jobs=reconcilePhotos();
-    runPhotoJobs(jobs,10);
-    // 网络极端情况兜底，最多 45 秒后放行
-    setTimeout(revealTreeWithAllPhotos,45000);
+    loadAllWithRetry();
   })();
 
   /* ================= 悬浮 / 点击照片放大 ================= */
@@ -3498,8 +3559,7 @@ function bootChristmas(){
     snowOn=!snowOn;$('snowBtn').classList.toggle('active',snowOn);
   }));
   $('snapshotBtn').addEventListener('click',dedupeClick(()=>{
-    dmUpdate(dt);
-    if(composer) composer.render(); else renderer.render(scene,camera);
+    renderer.render(scene,camera);
     try{
       const a=document.createElement('a');
       a.download='Merry-Christmas-圣诞贺卡.png';
@@ -3509,128 +3569,96 @@ function bootChristmas(){
     }catch(e){ toast('保存失败，请重试'); }
   }));
 
-  /* ================= 小红祝福弹幕（3D 场景内 · 圣诞树后方 · 左半屏右→左循环） ================= */
-  const dmUpdate=(function initDm3D(){
+  /* ================= 小红彩色祝福弹幕（原生文字 · 每条不同色 · 左半屏右→左循环） ================= */
+  (function initDomDanmaku(){
     const DM_TEXTS=["小红天天开心，圣诞快乐。","愿小红岁岁平安，天天开心。","小红圣诞快乐，愿你被世界温柔以待。","祝小红吃得饱饱，睡得香香，天天开心。","小红，2027圣诞快乐，一切顺遂。","愿小红眼有星辰大海，心有繁花似锦。","小红平安喜乐，不止圣诞，不止今年。","祝小红好运连连，烦恼统统清零。","小红圣诞快乐，愿你每天都笑得超甜。","愿小红往后余生，皆是坦途，天天开心。","小红圣诞快乐，我的偏爱永远只给你。","圣诞树下最想许的愿，是小红天天开心。","小红，你是我的圣诞礼物，也是我的岁岁年年。","祝我的小红圣诞快乐，一直做被宠爱的小朋友。","小红圣诞快乐，往后每个冬天我都在你身边。","世间万物都不及小红一笑，圣诞快乐呀。","小红，愿你永远闪闪发光，而我永远为你鼓掌。","只要小红天天开心，每天都是我的圣诞节。","小红圣诞快乐，想把全世界的温柔都打包送给你。","祝小红圣诞快乐，今天比昨天更爱你一点。","小红圣诞快乐，暴富暴美，天天开心！","叮咚！小红的圣诞好运已派送，请查收。","祝小红吃不胖、晒不黑，永远18岁。","小红圣诞快乐，愿你每天都有小确幸。","圣诞老人说，小红今年最乖，必须天天开心。","祝小红钱包鼓鼓，心情美美，圣诞快乐！","小红，今天也要做全宇宙最开心的小仙女。","愿小红的快乐像雪花一样，停都停不下来。","小红圣诞快乐，祝你百事可乐，万事芬达！","圣诞快乐小红，记得多穿点，别冻着我的小宝贝。","小红圣诞快乐，愿你心怀浪漫，不染尘埃。","凛冬散尽，星河长明，愿小红岁岁无忧。","小红，愿你的生活常温暖，日子总是温柔又闪光。","圣诞快乐小红，愿你奔赴的每一场山海都满载星光。","愿小红在每一个平凡的日子里，都能与美好撞个满怀。","小红，祝你三餐四季，温柔有趣，平安喜乐。","圣诞的钟声敲响，愿小红所求皆如愿，所行皆坦途。","小红圣诞快乐，愿你永远保持热爱，奔赴下一场山海。","愿小红被鲜花与掌声簇拥，被温暖与爱意包围。","小红，愿你的世界永远晴空万里，没有阴霾。","小红，平安夜平安，圣诞节快乐。","愿小红：多喜乐，长安宁。","小红圣诞快乐，永远开心，永远自由。","祝小红：身体健康，万事胜意。","小红，2027圣诞快乐，未来可期。","愿小红：有钱有爱，自由自在。","小红圣诞快乐，每天都有好心情。","祝小红：诸事顺遂，喜乐安康。","小红，愿你一生被爱，天天开心。","圣诞快乐小红，往后岁月，我们一起走。"];
-    const CW=1200,CH=960;
-    const cv=document.createElement('canvas');cv.width=CW;cv.height=CH;
-    const ctx=cv.getContext('2d');
-    const dmTex=new THREE.CanvasTexture(cv);
-    dmTex.generateMipmaps=false;
-    dmTex.minFilter=THREE.LinearFilter;
-    dmTex.magFilter=THREE.LinearFilter;
-    const D=42; // 镜头前方距离（大于圣诞树离镜头的距离，因此树与照片天然遮挡弹幕）
-    const mat=new THREE.MeshBasicMaterial({map:dmTex,transparent:true,depthTest:true,depthWrite:false,toneMapped:false});
-    const mesh=new THREE.Mesh(new THREE.PlaneGeometry(1,1),mat);
-    mesh.frustumCulled=false;
-    scene.add(camera);
-    camera.add(mesh);
+    const layer=$('danmakuLayer');
+    const items=[];
+    let laneCount=0,laneTops=[],laneLast=[],nextLane=0,textIdx=0,spawnAcc=0,lastT=performance.now();
 
-    let scaleK=1,laneCount=12,laneYs=[],laneLast=[],items=[],nextLane=0,textIdx=0,spawnAcc=0,drawAcc=0;
-    const fills=['rgba(38,26,8,0.56)','rgba(52,16,28,0.54)','rgba(10,30,34,0.54)','rgba(38,26,8,0.56)'];
-    const borders=['rgba(255,214,130,0.42)','rgba(255,170,198,0.40)','rgba(205,245,230,0.36)'];
-    const colors=['#ffe6ad','#ffd3df','#eafff7','#ffe6ad'];
-
-    function rrPath(x,y,w,h,r){
-      r=Math.min(r,w/2,h/2);
-      ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
-      ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
-    }
-    function curFontPx(){
-      const cssFont=window.innerWidth<700?13:15;
-      return cssFont*scaleK;
-    }
-    function measureItem(text){
-      ctx.font='600 '+curFontPx().toFixed(1)+'px "Noto Serif SC","Songti SC",serif';
-      return ctx.measureText(text).width+22*scaleK;
-    }
-    function layout(){
-      camera.updateProjectionMatrix();
-      const fovRad=camera.fov*Math.PI/180;
-      const hWorld=2*D*Math.tan(fovRad/2);
-      const wWorld=hWorld*camera.aspect;
-      const planeW=wWorld*0.5, planeH=hWorld*0.70;
-      mesh.scale.set(planeW,planeH,1);
-      mesh.position.set(-wWorld*0.25,hWorld*0.04,-D); // 屏幕左半屏，纵向 11%~81%
-      // 以平面在屏幕上的 CSS 像素大小计算超采样倍率
-      scaleK=CW/(window.innerWidth*0.5);
-      laneCount=window.innerWidth<700?10:12;
-      laneYs=[];
-      for(let i=0;i<laneCount;i++) laneYs.push((i+0.7)*(CH/(laneCount+0.4)));
+    function setupLanes(){
+      const H=window.innerHeight,W=window.innerWidth;
+      laneCount=W<700?11:16;
+      const top=Math.min(H*0.18,W<700?140:120);
+      const bottom=H*0.86;
+      laneTops=[];
+      for(let i=0;i<laneCount;i++) laneTops.push(top+(bottom-top)*(i/(laneCount-1)));
       laneLast=new Array(laneCount).fill(null);
-      for(const it of items){
-        it.lane=it.lane%laneCount;
-        it.y=laneYs[it.lane];
-        it.w=measureItem(it.text);
-      }
-      drawCanvas();
     }
-    function makeItem(text,lane,x){
-      ctx.font='600 '+curFontPx().toFixed(1)+'px "Noto Serif SC","Songti SC",serif';
-      const w=measureItem(text);
-      const it={text,lane,x,y:laneYs[lane],w,styleIdx:items.length%4+Math.floor(Math.random()*2)};
-      it.styleIdx=(text.length+lane)%4;
+    function colorFor(i){
+      const hue=(i*137.508)%360; // 黄金角分布色相，每条颜色都不同且鲜艳柔和
+      return {text:'hsl('+hue.toFixed(0)+',92%,80%)',bg:'hsla('+hue.toFixed(0)+',60%,18%,0.56)',bd:'hsla('+hue.toFixed(0)+',85%,68%,0.38)'};
+    }
+    function makeItem(text,lane,x,colorIdx){
+      const c=colorFor(colorIdx);
+      const el=document.createElement('div');
+      el.className='dm-item';
+      el.textContent=text;
+      el.style.color=c.text;
+      el.style.background=c.bg;
+      el.style.border='1px solid '+c.bd;
+      el.style.textShadow='0 1px 3px rgba(0,0,0,.7)';
+      el.style.top=Math.round(laneTops[lane])+'px';
+      el.style.transform='translate3d('+Math.round(x)+'px,0,0)';
+      layer.appendChild(el);
+      const w=el.offsetWidth||240;
+      const it={el,lane,x,w};
       items.push(it);
       laneLast[lane]=it;
       return it;
     }
-    layout();
-    // 初始在每行错开放入一条，让弹幕一出现就自然分布
+    setupLanes();
+    // 初始按轨道均匀错开摆放在屏幕内，打开就能看到自然分布的弹幕
+    const layerW=layer.clientWidth||window.innerWidth*0.5;
     for(let l=0;l<laneCount;l++){
-      const t=DM_TEXTS[textIdx%DM_TEXTS.length];textIdx++;
-      makeItem(t,l,(l/laneCount)*CW*0.95 + 20*scaleK);
+      const t=DM_TEXTS[textIdx%DM_TEXTS.length];const ci=textIdx;textIdx++;
+      const x=(l/laneCount)*(layerW*0.88) + layerW*0.08;
+      makeItem(t,l,x,ci);
     }
     function spawnOne(){
+      const lw=layer.clientWidth||window.innerWidth*0.5;
       for(let k=0;k<laneCount;k++){
         const l=(nextLane+k)%laneCount;
         const last=laneLast[l];
-        if(!last || last.x+last.w+48*scaleK<CW){
-          const t=DM_TEXTS[textIdx%DM_TEXTS.length];textIdx++;
-          makeItem(t,l,CW+12*scaleK);
+        if(!last || last.x+last.w+46 < lw){
+          const t=DM_TEXTS[textIdx%DM_TEXTS.length];const ci=textIdx;textIdx++;
+          makeItem(t,l,lw+20,ci);
           nextLane=(l+1)%laneCount;
           return;
         }
       }
     }
-    function drawCanvas(){
-      ctx.clearRect(0,0,CW,CH);
-      const fontPx=curFontPx();
-      ctx.font='600 '+fontPx.toFixed(1)+'px "Noto Serif SC","Songti SC",serif';
-      ctx.textBaseline='middle';
+    window.addEventListener('resize',()=>{
+      setupLanes();
       for(const it of items){
-        if(it.x>CW+20 || it.x+it.w<-20) continue;
-        const padX=11*scaleK, pillH=27*scaleK, y=it.y;
-        const sIdx=it.styleIdx%4;
-        ctx.fillStyle=fills[sIdx];
-        rrPath(it.x,y-pillH/2,it.w,pillH,pillH/2);ctx.fill();
-        ctx.strokeStyle=borders[sIdx%3];ctx.lineWidth=Math.max(1,1.2*scaleK);ctx.stroke();
-        ctx.fillStyle='rgba(0,0,0,.55)';
-        ctx.fillText(it.text,it.x+padX+1.2*scaleK,y+1.2*scaleK);
-        ctx.fillStyle=colors[sIdx];
-        ctx.fillText(it.text,it.x+padX,y);
+        it.lane=it.lane%laneCount;
+        it.el.style.top=Math.round(laneTops[it.lane])+'px';
       }
-      dmTex.needsUpdate=true;
-    }
-    layout();
-
-    return function(dt){
+    });
+    function tick(now){
+      const dt=Math.min(0.06,Math.max(0,(now-lastT)/1000));lastT=now;
       const W=window.innerWidth;
-      const speed=(W<700?50:78)*scaleK; // 屏幕方向从右往左缓慢滚动
+      const lw=layer.clientWidth||W*0.5;
+      const speed=W<700?38:72; // 缓慢向右左滚动（像素/秒）
       for(let i=items.length-1;i>=0;i--){
         const it=items[i];
         it.x-=speed*dt;
-        if(it.x+it.w<-30*scaleK) items.splice(i,1);
+        if(it.x+it.w < -30){
+          it.el.remove();
+          items.splice(i,1);
+        }else{
+          it.el.style.transform='translate3d('+it.x.toFixed(1)+'px,0,0)';
+        }
       }
       spawnAcc+=dt;
-      const interval=W<700?1.35:0.8;
+      const interval=W<700?1.15:0.72;
       if(spawnAcc>=interval){ spawnAcc=0; spawnOne(); }
-      drawAcc+=dt;
-      if(drawAcc>=1/24){ drawAcc=0; drawCanvas(); }
-    };
-    window.addEventListener('resize',()=>setTimeout(layout,60));
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
   })();
 
-  /* ================= 动画循环  /* ================= 动画循环 ================= */
+  /* ================= 动画循环  /* ================= 动画循环  /* ================= 动画循环 ================= */
   const clock=new THREE.Clock();
   let elapsed=0;
   let introActive=false,introT=0;
@@ -3702,7 +3730,7 @@ function bootChristmas(){
         item.group.quaternion.copy(item.baseQuat);
         item.group.rotateZ(sway);
       }
-      const sc=1+ease*2.05;
+      const sc=1+ease*1.65;
       item.group.scale.setScalar(sc);
     });
 
@@ -3740,7 +3768,7 @@ function bootChristmas(){
       if(t>=1){ meteorState.active=false;meteorState.next=elapsed+8+Math.random()*9; }
     }
 
-    if(composer) composer.render(); else renderer.render(scene,camera);
+    renderer.render(scene,camera);
   }
   requestAnimationFrame(()=>animate());
 
@@ -3763,7 +3791,6 @@ function bootChristmas(){
   }
 })();
 
-</script>
 </script>
 </body>
 </html>
