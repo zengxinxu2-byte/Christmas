@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>Merry Christmas · 星夜照片圣诞树</title>
+<title>小红，2027 圣诞快乐呀！🎄</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Great+Vibes&family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -117,11 +117,23 @@
   .netease-link{display:inline-block;font-size:11px;color:rgba(255,224,150,.78);text-decoration:none;border-bottom:1px dashed rgba(255,224,150,.35);padding-bottom:1px}
   .netease-link:hover{color:#ffe6a3}
 
+
+  /* 祝福弹幕（从右往左缓慢循环） */
+  #danmakuLayer{position:fixed;inset:0;z-index:9;pointer-events:none;overflow:hidden}
+  .dm-item{
+    position:absolute;left:0;top:0;white-space:nowrap;padding:5px 15px;border-radius:999px;font-size:15px;letter-spacing:.5px;
+    font-family:"Noto Serif SC","Songti SC",serif;will-change:transform;box-shadow:0 3px 14px rgba(0,0,0,.22);
+  }
+  .dm-gold{background:rgba(38,26,8,.52);border:1px solid rgba(255,214,130,.34);color:#ffe6ad;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+  .dm-pink{background:rgba(50,15,28,.50);border:1px solid rgba(255,168,196,.32);color:#ffd3df;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+  .dm-white{background:rgba(10,30,34,.50);border:1px solid rgba(205,245,230,.28);color:#eafff7;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+  @media (max-width:640px){.dm-item{font-size:13px;padding:4px 12px}}
+
   /* 顶部标题 */
-  .title-block{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:10;text-align:center;pointer-events:none;width:min(560px,46vw)}
+  .title-block{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:10;text-align:center;pointer-events:none;width:min(840px,62vw)}
   .title-eyebrow{font-family:"Cinzel",serif;font-size:10px;letter-spacing:5px;color:rgba(255,223,148,.78);text-transform:uppercase;margin-bottom:2px}
   .title-main{
-    margin:0;font-family:"Great Vibes","Cinzel","Noto Serif SC",serif;font-weight:400;font-size:clamp(38px,4.4vw,62px);line-height:1.12;
+    margin:0;font-family:"Noto Serif SC","Songti SC",serif;font-weight:700;font-size:clamp(28px,3.5vw,48px);letter-spacing:2px;line-height:1.3;
     background:linear-gradient(180deg,#fff9e6 8%,#ffe49c 45%,#e0ab45 78%,#fff0c2 100%);
     -webkit-background-clip:text;background-clip:text;color:transparent;
     filter:drop-shadow(0 3px 18px rgba(255,190,80,.32)) drop-shadow(0 1px 2px rgba(0,0,0,.6));
@@ -226,8 +238,8 @@
   @media (max-width:900px){
     .hint-pill{display:none}
     .bottom-bar{justify-content:center;left:10px;right:10px;bottom:14px}
-    .title-block{width:50vw;top:20px}
-    .title-main{font-size:34px}
+    .title-block{width:88vw;top:20px}
+    .title-main{font-size:26px;letter-spacing:1px}
     .title-sub{letter-spacing:3px;font-size:10px}
   }
   @media (max-width:640px){
@@ -244,9 +256,9 @@
     .upload-caret{width:32px}
     .count-pill{height:19px;min-width:19px;font-size:11px;padding:0 5px}
     .upload-menu{width:248px}
-    .title-block{top:72px;width:92vw}
-    .title-eyebrow{font-size:8px;letter-spacing:3px}
-    .title-main{font-size:28px}
+    .title-block{top:72px;width:94vw}
+    .title-eyebrow{font-size:8px;letter-spacing:2px}
+    .title-main{font-size:20px;letter-spacing:.5px}
     .title-sub{font-size:10px;letter-spacing:4px}
     .dock-btn{padding:8px 10px;font-size:11px;gap:5px}
     #toastContainer{top:120px}
@@ -257,6 +269,7 @@
 
 <div id="scene-container"></div>
 <div class="vignette"></div>
+<div id="danmakuLayer"></div>
 
 <!-- 左上角：旋转音乐图标 -->
 <!-- 左上角：旋转音乐图标（仅控制播放 / 暂停） -->
@@ -268,7 +281,7 @@
   </button>
   <div class="music-meta glass" id="musicMeta" title="点击播放 / 暂停">
     <div class="music-title">
-      <span id="musicTrackTitle">Merry Christmas</span>
+      <span id="musicTrackTitle">Lonely Christmas</span>
       <span class="eq"><i></i><i></i><i></i><i></i></span>
     </div>
     <div class="music-sub" id="musicSub">陈奕迅 · 默认播放中</div>
@@ -277,12 +290,12 @@
 
 <!-- 顶部标题 -->
 <div class="title-block">
-  <div class="title-eyebrow">✦ A Magical Christmas Night ✦</div>
-  <h1 class="title-main">Merry Christmas</h1>
-  <div class="title-sub">星 河 璀 璨 · 圣 诞 快 乐</div>
+  <div class="title-eyebrow">✦ MERRY CHRISTMAS · FOR XIAOHONG ✦</div>
+  <h1 class="title-main">小红，2027 圣诞快乐呀！🎄</h1>
+  <div class="title-sub">平 安 喜 乐 · 天 天 开 心</div>
 </div>
 
-<audio id="bgm" src="./Merry%20Christmas.mp3" preload="auto" playsinline webkit-playsinline></audio>
+<audio id="bgm" src="./Lonely%20Christmas.mp3" loop preload="auto" playsinline webkit-playsinline></audio>
 
 <div id="activePhotoLabel" class="glass"></div>
 
@@ -297,9 +310,6 @@
     </button>
     <button class="dock-btn active" id="snowBtn" title="飘雪开关">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v20M4 6l16 12M20 6 4 18M8 4l4 3 4-3M8 20l4-3 4 3"/></svg><span>飘雪</span>
-    </button>
-    <button class="dock-btn" id="burstBtn" title="绽放星光烟花">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v4m0 10v4M3 12h4m10 0h4M5.6 5.6l2.8 2.8m7.2 7.2 2.8 2.8m0-12.8-2.8 2.8m-7.2 7.2-2.8 2.8"/></svg><span>许愿星光</span>
     </button>
     <button class="dock-btn" id="snapshotBtn" title="保存当前圣诞树贺卡图片">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h3l2-3h6l2 3h3v12H4Z"/><circle cx="12" cy="13" r="4"/></svg><span>保存贺卡</span>
@@ -2374,13 +2384,11 @@ function bootChristmas(){
   audio.muted=false;
   audio.volume=1;
   audio.preload='auto';
-  const tracks=[
-    {src:'./Merry%20Christmas.mp3',title:'Merry Christmas'},
-    {src:'./Lonely%20Christmas.mp3',title:'Lonely Christmas'}
-  ];
-  let trackIdx=0,playIntent=true,lastMusicToggleAt=0;
+  audio.loop=true;
+  let playIntent=true,lastMusicToggleAt=0;
   const musicWrap=$('musicWrap'),musicSub=$('musicSub'),musicTrackTitle=$('musicTrackTitle');
-
+  musicTrackTitle.textContent='Lonely Christmas';
+  audio.src='./Lonely%20Christmas.mp3';
   function updateMusicUI(){
     const playing=!audio.paused && !audio.ended;
     musicWrap.classList.toggle('playing',playing);
@@ -2400,13 +2408,6 @@ function bootChristmas(){
   audio.addEventListener('play',updateMusicUI);
   audio.addEventListener('playing',updateMusicUI);
   audio.addEventListener('pause',updateMusicUI);
-  audio.addEventListener('ended',()=>{
-    trackIdx=(trackIdx+1)%tracks.length;
-    musicTrackTitle.textContent=tracks[trackIdx].title;
-    audio.src=tracks[trackIdx].src;
-    audio.load();
-    if(playIntent) playNow();
-  });
   audio.addEventListener('error',()=>{ musicSub.textContent='音频加载失败'; });
 
   function toggleMusic(e){
@@ -3462,7 +3463,6 @@ function bootChristmas(){
   $('snowBtn').addEventListener('click',dedupeClick(()=>{
     snowOn=!snowOn;$('snowBtn').classList.toggle('active',snowOn);
   }));
-  $('burstBtn').addEventListener('click',dedupeClick(()=>{celebrate();toast('✨ 愿这个圣诞，所有心愿都闪闪发光',2800);}));
   $('snapshotBtn').addEventListener('click',dedupeClick(()=>{
     if(composer) composer.render(); else renderer.render(scene,camera);
     try{
@@ -3473,6 +3473,86 @@ function bootChristmas(){
       toast('🎄 圣诞贺卡已保存到本地');
     }catch(e){ toast('保存失败，请重试'); }
   }));
+
+  /* ================= 小红祝福弹幕（右→左缓慢循环） ================= */
+  (function initDanmaku(){
+    const DM_TEXTS=["小红天天开心，圣诞快乐。","愿小红岁岁平安，天天开心。","小红圣诞快乐，愿你被世界温柔以待。","祝小红吃得饱饱，睡得香香，天天开心。","小红，2027圣诞快乐，一切顺遂。","愿小红眼有星辰大海，心有繁花似锦。","小红平安喜乐，不止圣诞，不止今年。","祝小红好运连连，烦恼统统清零。","小红圣诞快乐，愿你每天都笑得超甜。","愿小红往后余生，皆是坦途，天天开心。","小红圣诞快乐，我的偏爱永远只给你。","圣诞树下最想许的愿，是小红天天开心。","小红，你是我的圣诞礼物，也是我的岁岁年年。","祝我的小红圣诞快乐，一直做被宠爱的小朋友。","小红圣诞快乐，往后每个冬天我都在你身边。","世间万物都不及小红一笑，圣诞快乐呀。","小红，愿你永远闪闪发光，而我永远为你鼓掌。","只要小红天天开心，每天都是我的圣诞节。","小红圣诞快乐，想把全世界的温柔都打包送给你。","祝小红圣诞快乐，今天比昨天更爱你一点。","小红圣诞快乐，暴富暴美，天天开心！","叮咚！小红的圣诞好运已派送，请查收。","祝小红吃不胖、晒不黑，永远18岁。","小红圣诞快乐，愿你每天都有小确幸。","圣诞老人说，小红今年最乖，必须天天开心。","祝小红钱包鼓鼓，心情美美，圣诞快乐！","小红，今天也要做全宇宙最开心的小仙女。","愿小红的快乐像雪花一样，停都停不下来。","小红圣诞快乐，祝你百事可乐，万事芬达！","圣诞快乐小红，记得多穿点，别冻着我的小宝贝。","小红圣诞快乐，愿你心怀浪漫，不染尘埃。","凛冬散尽，星河长明，愿小红岁岁无忧。","小红，愿你的生活常温暖，日子总是温柔又闪光。","圣诞快乐小红，愿你奔赴的每一场山海都满载星光。","愿小红在每一个平凡的日子里，都能与美好撞个满怀。","小红，祝你三餐四季，温柔有趣，平安喜乐。","圣诞的钟声敲响，愿小红所求皆如愿，所行皆坦途。","小红圣诞快乐，愿你永远保持热爱，奔赴下一场山海。","愿小红被鲜花与掌声簇拥，被温暖与爱意包围。","小红，愿你的世界永远晴空万里，没有阴霾。","小红，平安夜平安，圣诞节快乐。","愿小红：多喜乐，长安宁。","小红圣诞快乐，永远开心，永远自由。","祝小红：身体健康，万事胜意。","小红，2027圣诞快乐，未来可期。","愿小红：有钱有爱，自由自在。","小红圣诞快乐，每天都有好心情。","祝小红：诸事顺遂，喜乐安康。","小红，愿你一生被爱，天天开心。","圣诞快乐小红，往后岁月，我们一起走。"];
+    const layer=$('danmakuLayer');
+    const items=[];
+    let laneCount=0,laneTops=[],laneLast=[],nextLane=0,textIdx=0,spawnAcc=0,lastTime=performance.now();
+    const styles=['dm-gold','dm-pink','dm-white','dm-gold','dm-white'];
+
+    function setupLanes(){
+      const W=window.innerWidth,H=window.innerHeight;
+      laneCount=W<700?9:14;
+      const top=Math.min(H*0.21,W<700?132:128);
+      const bottom=H*0.85;
+      laneTops=[];
+      for(let i=0;i<laneCount;i++) laneTops.push(laneCount>1?top+(bottom-top)*(i/(laneCount-1)):top);
+      laneLast=new Array(laneCount).fill(null);
+    }
+    function makeItem(text,lane,x){
+      const el=document.createElement('div');
+      el.className='dm-item '+styles[text.length%styles.length];
+      el.textContent=text;
+      layer.appendChild(el);
+      const w=el.offsetWidth||280;
+      el.style.top=Math.round(laneTops[lane]||140)+'px';
+      el.style.transform='translate3d('+Math.round(x)+'px,0,0)';
+      const obj={el,lane,x,w};
+      items.push(obj);
+      laneLast[lane]=obj;
+      return obj;
+    }
+    setupLanes();
+    // 初始立即在各轨道错开布一批，打开页面就能看到弹幕
+    const W0=window.innerWidth;
+    for(let l=0;l<laneCount;l++){
+      const t=DM_TEXTS[textIdx%DM_TEXTS.length];textIdx++;
+      makeItem(t,l,W0*0.2+(l/laneCount)*W0*0.95);
+    }
+    function spawnOne(){
+      const W=window.innerWidth;
+      for(let k=0;k<laneCount;k++){
+        const l=(nextLane+k)%laneCount;
+        const last=laneLast[l];
+        if(!last || last.x+last.w+60<W){
+          const t=DM_TEXTS[textIdx%DM_TEXTS.length];textIdx++;
+          makeItem(t,l,W+20);
+          nextLane=(l+1)%laneCount;
+          return;
+        }
+      }
+    }
+    window.addEventListener('resize',()=>{
+      setupLanes();
+      for(const it of items){
+        it.lane=it.lane%laneCount;
+        it.el.style.top=Math.round(laneTops[it.lane])+'px';
+        if(it.x>window.innerWidth+40) it.x=window.innerWidth+20;
+      }
+    });
+    function frame(now){
+      const dt=Math.min(0.06,Math.max(0,(now-lastTime)/1000));lastTime=now;
+      const W=window.innerWidth;
+      const speed=W<700?54:86; // 缓慢滚动速度（像素/秒）
+      for(let i=items.length-1;i>=0;i--){
+        const it=items[i];
+        it.x-=speed*dt;
+        if(it.x+it.w<-40){
+          it.el.remove();
+          items.splice(i,1);
+        }else{
+          it.el.style.transform='translate3d('+it.x.toFixed(1)+'px,0,0)';
+        }
+      }
+      spawnAcc+=dt*1000;
+      const interval=W<700?1450:850;
+      if(spawnAcc>=interval){ spawnAcc=0; spawnOne(); }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  })();
 
   /* ================= 动画循环 ================= */
   const clock=new THREE.Clock();
