@@ -282,42 +282,6 @@
   <div class="title-sub">星 河 璀 璨 · 圣 诞 快 乐</div>
 </div>
 
-<!-- 右上角：上传图片（点主按钮直接选照片，右侧小箭头展开更多选项） -->
-<div class="upload-wrap">
-  <div class="upload-actions">
-    <div class="upload-main" id="uploadBtn" title="直接选择照片上传（单次最多100张）">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
-      <span>上传图片</span>
-      <span class="count-pill" id="photoCountBadge">0</span>
-      <input type="file" id="photoInput" class="native-file-overlay" accept="image/*" multiple aria-label="上传图片">
-    </div>
-    <button type="button" class="upload-caret" id="uploadMenuBtn" aria-label="更多上传选项" title="文件夹上传 / 清空等更多选项">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-    </button>
-  </div>
-  <div class="upload-menu glass" id="uploadMenu">
-    <div class="menu-item" id="choosePhotosBtn" role="button">
-      <div class="m-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 15-5-5-6 6"/></svg></div>
-      <div><div class="m-title">选择图片</div><div class="m-desc">手机相册 / 电脑文件多选，单次最多 100 张</div></div>
-      <input type="file" id="menuPhotoInput" class="native-file-overlay" accept="image/*" multiple aria-label="选择图片">
-    </div>
-    <div class="menu-item" id="chooseFolderBtn" role="button">
-      <div class="m-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M12 11v6m-3-3h6"/></svg></div>
-      <div><div class="m-title">上传整个文件夹</div><div class="m-desc">建议电脑浏览器使用；手机请直接点上方「上传图片」</div></div>
-      <input type="file" id="folderInput" class="native-file-overlay" webkitdirectory directory multiple aria-label="上传整个文件夹">
-    </div>
-    <button type="button" class="menu-item" id="demoPhotosBtn">
-      <div class="m-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 3 2.2 5.3L20 10l-5.8 1.7L12 17l-2.2-5.3L4 10l5.8-1.7Z"/></svg></div>
-      <div><div class="m-title">示例照片预览</div><div class="m-desc">先生成 12 张冬日主题卡片看看挂满的效果</div></div>
-    </button>
-    <div class="menu-tip upload-tip">电脑上也可直接把照片或文件夹拖进页面 · 最多展示最新 100 张</div>
-    <div class="menu-divider"></div>
-    <button type="button" class="menu-item danger" id="clearPhotosBtn">
-      <div class="m-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13"/></svg></div>
-      <div><div class="m-title" id="clearBtnLabel">清空照片，恢复装饰卡</div><div class="m-desc">只移除照片，保留树上彩灯与挂饰</div></div>
-    </button>
-  </div>
-</div>
 <audio id="bgm" src="./Merry%20Christmas.mp3" preload="auto" playsinline webkit-playsinline></audio>
 
 <div id="activePhotoLabel" class="glass"></div>
@@ -341,12 +305,6 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h3l2-3h6l2 3h3v12H4Z"/><circle cx="12" cy="13" r="4"/></svg><span>保存贺卡</span>
     </button>
   </div>
-</div>
-
-<div id="dropOverlay">
-  <div class="big">Merry Christmas</div>
-  <div class="cn">松开鼠标，把照片挂满圣诞树</div>
-  <div class="sub">支持多选与整个文件夹 · 单次最多 100 张 · 只读取图片</div>
 </div>
 
 <div id="toastContainer"></div>
@@ -3298,7 +3256,7 @@ function bootChristmas(){
     ctx.restore();
     ctx.strokeStyle='rgba(184,134,46,.45)';ctx.lineWidth=2;ctx.strokeRect(tx-2,ty-2,tw+4,th+4);
     const cleanName=(item.name||'').replace(/\.[^.]+$/,'').replace(/^\d+[_-]/,'').trim();
-    drawCardFooter(ctx,cleanName||'Merry Christmas');
+    drawCardFooter(ctx,item.caption||cleanName||'Merry Christmas');
     if(url) URL.revokeObjectURL(url);
     if(bmp.close) bmp.close();
     if(item.texture){ item.texture.dispose(); }
@@ -3353,268 +3311,83 @@ function bootChristmas(){
     photoItems.delete(key);
   }
 
-  const userPhotos=[]; // {id,name,blob,time}
-  let placeholderKeys=[];
+  // 默认从同目录 image 文件夹自动挂载全部照片（无需手动上传）
+  const PRELOAD_FILES=["微信图片_20261225095255_78_139.jpg","微信图片_20261225095255_79_139.jpg","微信图片_20261225095255_80_139.jpg","微信图片_20261225095255_82_139.jpg","微信图片_20261225095255_83_139.jpg","微信图片_20261225095255_84_139.jpg","微信图片_20261225095255_85_139.jpg","微信图片_20261225095255_86_139.jpg","微信图片_20261225095255_87_139.jpg","微信图片_20261225095255_88_139.jpg","微信图片_20261225095255_89_139.jpg","微信图片_20261225095255_90_139.jpg","微信图片_20261225095255_91_139.jpg","微信图片_20261225095255_92_139.jpg","微信图片_20261225095255_93_139.jpg","微信图片_20261225095255_94_139.jpg","微信图片_20261225095255_95_139.jpg","微信图片_20261225095255_96_139.jpg","微信图片_20261225095255_97_139.jpg","微信图片_20261225095255_98_139.jpg","微信图片_20261225095255_99_139.jpg","微信图片_20261225095255_100_139.jpg","微信图片_20261225095255_101_139.jpg","微信图片_20261225095255_102_139.jpg","微信图片_20261225095255_103_139.jpg","微信图片_20261225095255_104_139.jpg","微信图片_20261225095255_105_139.jpg","微信图片_20261225095255_106_139.jpg","微信图片_20261225095255_107_139.jpg","微信图片_20261225095255_108_139.jpg","微信图片_20261225095255_109_139.jpg","微信图片_20261225095255_110_139.jpg","微信图片_20261225095255_111_139.jpg","微信图片_20261225095255_112_139.jpg","微信图片_20261225095255_113_139.jpg","微信图片_20261225095255_114_139.jpg","微信图片_20261225095255_115_139.jpg","微信图片_20261225095255_116_139.jpg","微信图片_20261225095255_117_139.jpg","微信图片_20261225095255_118_139.jpg","微信图片_20261225095255_119_139.jpg","微信图片_20261225095255_120_139.jpg","微信图片_20261225095255_121_139.jpg","微信图片_20261225095255_122_139.jpg","微信图片_20261225095255_123_139.jpg","微信图片_20261225095255_124_139.jpg","微信图片_20261225095255_125_139.jpg","微信图片_20261225095255_126_139.jpg","微信图片_20261225095255_127_139.jpg","微信图片_20261225095255_128_139.jpg","微信图片_20261225095255_129_139.jpg","微信图片_20261225095255_130_139.jpg","微信图片_20261225095255_131_139.jpg","微信图片_20261225095255_132_139.jpg","微信图片_20261225095255_133_139.jpg","微信图片_20261225095255_134_139.jpg","微信图片_20261225095255_135_139.jpg","微信图片_20261225095255_136_139.jpg","微信图片_20261225095255_137_139.jpg","微信图片_20261225095255_138_139.jpg","微信图片_20261225095255_139_139.jpg","微信图片_20261225095255_140_139.jpg","微信图片_20261225095255_141_139.jpg","微信图片_20261225095255_142_139.jpg","微信图片_20261225095255_143_139.jpg","微信图片_20261225095255_144_139.jpg","微信图片_20261225095255_145_139.jpg","微信图片_20261225095255_146_139.jpg","微信图片_20261225095255_147_139.jpg","微信图片_20261225095255_148_139.jpg","微信图片_20261225095255_149_139.jpg","微信图片_20261225095255_150_139.jpg","微信图片_20261225095255_151_139.jpg","微信图片_20261225095255_152_139.jpg","微信图片_20261225095255_153_139.jpg","微信图片_20261225095255_154_139.jpg","微信图片_20261225095255_155_139.jpg","微信图片_20261225095255_156_139.jpg","微信图片_20261225095255_157_139.jpg","微信图片_20261225095255_158_139.jpg","微信图片_20261225095255_159_139.jpg","微信图片_20261225095255_160_139.jpg","微信图片_20261225095255_161_139.jpg","微信图片_20261225095255_162_139.jpg","微信图片_20261225095255_163_139.jpg","微信图片_20261225095255_164_139.jpg","微信图片_20261225095255_165_139.jpg","微信图片_20261225095255_166_139.jpg","微信图片_20261225095255_167_139.jpg","微信图片_20261225095255_168_139.jpg","微信图片_20261225095255_169_139.jpg","微信图片_20261225095255_170_139.jpg","微信图片_20261225095255_171_139.jpg","微信图片_20261225095255_172_139.jpg","微信图片_20261225095255_173_139.jpg","微信图片_20261225095255_174_139.jpg","微信图片_20261225095255_175_139.jpg","微信图片_20261225095255_176_139.jpg","ScreenShot_2026-12-25_100423_151.png"];
+  const PHOTO_CAPTIONS=['Merry Christmas','圣诞快乐','平安喜乐','岁岁欢喜','冬日浪漫','星光与你','Merry Xmas','所愿皆甜'];
+  const userPhotos=PRELOAD_FILES.map((name,i)=>({
+    id:'img_'+i,
+    name,
+    label:'圣诞回忆 '+(i+1)+' / '+PRELOAD_FILES.length,
+    caption:PHOTO_CAPTIONS[i%PHOTO_CAPTIONS.length],
+    url:'./image/'+encodeURIComponent(name)
+  }));
+  window.__presetPhotos={total:PRELOAD_FILES.length,loaded:0,failed:0,done:false};
+
+  function rebuildPickList(){
+    pickMeshes=[];
+    photoItems.forEach(it=>pickMeshes.push(it.front,it.group.children[0]));
+  }
 
   function reconcilePhotos(){
-    const desired=[];
-    userPhotos.forEach(p=>desired.push({key:'u_'+p.id,photo:p}));
-    const phCount=Math.max(0,52-userPhotos.length);
-    placeholderKeys=[];
-    for(let i=0;i<phCount;i++){
-      const k='p_'+i;placeholderKeys.push(k);
-      desired.push({key:k,placeholder:i});
-    }
-    const wantKeys=new Set(desired.map(d=>d.key));
-    for(const k of [...photoItems.keys()]) if(!wantKeys.has(k)) removePhotoItem(k);
-
-    const tasks=[];
-    desired.forEach(d=>{
+    const desired=userPhotos.map(p=>({key:'u_'+p.id,photo:p}));
+    const jobs=[];
+    desired.forEach((d,idx)=>{
       let item=photoItems.get(d.key);
       if(!item){
         const free=slots.findIndex(s=>!s.usedBy);
         if(free<0) return;
         item=createPhotoItem(d.key,free);
         photoItems.set(d.key,item);
-        if(d.placeholder!==undefined){
-          item.texture=placeholderTextures[d.placeholder%placeholderTextures.length];
-          item.frontMat.map=item.texture;item.frontMat.needsUpdate=true;
-          item.label='圣诞祝福 · 上传照片替换装饰卡';
-          item.isPlaceholder=true;
-        }else{
-          item.label=d.photo.name;item.isPlaceholder=false;
-          tasks.push(blobToCardTexture(item,d.photo.blob).catch(err=>{
-            console.warn('照片绘制失败：',err);
-          }));
-        }
+        // 图片下载完成前先显示相框装饰纹理，到位后平滑替换成真实照片
+        item.texture=placeholderTextures[idx%placeholderTextures.length];
+        item.frontMat.map=item.texture;item.frontMat.needsUpdate=true;
+        item.label=d.photo.label;item.caption=d.photo.caption;item.isPlaceholder=false;
       }
+      jobs.push(()=>loadOnePhoto(item,d.photo));
     });
     rebuildPickList();
-    $('photoCountBadge').textContent=userPhotos.length;
-    return Promise.all(tasks);
-  }
-  function rebuildPickList(){
-    pickMeshes=[];
-    photoItems.forEach(it=>pickMeshes.push(it.front,it.group.children[0]));
+    return jobs;
   }
 
-  reconcilePhotos();
-
-  /* ================= 图片上传逻辑 ================= */
-  const MAX_BATCH=100;
-  const IMAGE_EXT=/\.(jpe?g|png|gif|webp|bmp|avif|svg|jfif)$/i;
-  function isImageFile(f){
-    return (f.type && f.type.startsWith('image/')) || IMAGE_EXT.test(f.name);
-  }
-  async function compressPhotoBlob(file){
-    const url=URL.createObjectURL(file);
+  async function loadOnePhoto(item,photo){
     try{
-      let img;
-      if(window.createImageBitmap){
-        try{ img=await createImageBitmap(file); }catch(e){ img=null; }
-      }
-      let iw,ih,source;
-      if(img){ iw=img.width;ih=img.height;source=img; }
-      else{
-        source=await new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(new Error('decode'));im.src=url;});
-        iw=source.naturalWidth;ih=source.naturalHeight;
-      }
-      if(!iw||!ih) throw new Error('empty');
-      const maxDim=1080;
-      const k=Math.min(1,maxDim/Math.max(iw,ih));
-      const w=Math.max(1,Math.round(iw*k)),h=Math.max(1,Math.round(ih*k));
-      const c=document.createElement('canvas');c.width=w;c.height=h;
-      const ctx=c.getContext('2d');
-      ctx.fillStyle='#fff9ec';ctx.fillRect(0,0,w,h);
-      ctx.drawImage(source,0,0,w,h);
-      if(img.close) img.close();
-      const blob=await new Promise(res=>c.toBlob(res,'image/jpeg',0.88));
-      URL.revokeObjectURL(url);
-      return blob||file;
-    }catch(e){
-      URL.revokeObjectURL(url);
-      return file;
-    }
-  }
-
-  let processing=false;
-  async function handleIncomingFiles(fileList,sourceLabel){
-    if(processing) return;
-    const all=Array.from(fileList||[]);
-    const images=all.filter(isImageFile).sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
-    if(!images.length){
-      toast(all.length? '未检测到图片文件，已自动忽略非图片内容' : '没有选择文件');
-      return;
-    }
-    processing=true;
-    try{
-      let picked=images.slice(0,MAX_BATCH);
-      const skipped=images.length-picked.length;
-      if(skipped>0) toast('单次最多上传 100 张：已选取前 100 张，忽略其余 '+skipped+' 张',4400);
-
-      toast((sourceLabel||'正在导入')+'：共 '+picked.length+' 张图片，正在挂上圣诞树…',3600);
-      const newItems=[];
-      for(let i=0;i<picked.length;i++){
-        const f=picked[i];
-        const blob=await compressPhotoBlob(f);
-        newItems.push({id:Date.now().toString(36)+'_'+i+'_'+Math.random().toString(36).slice(2,7),name:f.name,blob,time:Date.now()+i});
-        if((i+1)%15===0 && picked.length>20) toast('正在挂上照片 '+(i+1)+' / '+picked.length+'…',1200);
-      }
-
-      const oldIds=new Set(userPhotos.map(p=>p.id));
-      userPhotos.push(...newItems);
-      let overflowRemoved=0;
-      if(userPhotos.length>MAX_BATCH){
-        const removed=userPhotos.splice(0,userPhotos.length-MAX_BATCH);
-        overflowRemoved=removed.length;
-      }
-      await saveAllPhotos(userPhotos);
-      await reconcilePhotos();
-      celebrate();
-      setTimeout(()=>spawnBurst(new THREE.Vector3(0,12.8,0),160,5),350);
-
-      let msg='✨ 已把 '+newItems.length+' 张照片挂上圣诞树！';
-      if(overflowRemoved>0) msg+='（树上最多保留最新 100 张，已替换最早的 '+overflowRemoved+' 张）';
-      toast(msg,4600);
+      const res=await fetch(photo.url,{cache:'default'});
+      if(!res.ok) throw new Error('HTTP '+res.status);
+      const blob=await res.blob();
+      await blobToCardTexture(item,blob);
+      window.__presetPhotos.loaded++;
     }catch(err){
-      console.error(err);
-      toast('部分照片读取失败，请重试');
-    }finally{
-      processing=false;
+      window.__presetPhotos.failed++;
+      console.warn('照片加载失败：'+photo.url,err);
     }
   }
 
-  let uploadMenuOpenedAt=0,lastMenuBtnAt=0;
-  // 原生 <input type="file"> 透明铺满按钮/菜单项，用户手指直接点在输入框上，无需 JS 模拟点击
-  document.querySelectorAll('.native-file-overlay').forEach(inp=>{
-    inp.addEventListener('click',e=>e.stopPropagation());
-  });
-  $('uploadMenuBtn').addEventListener('click',e=>{
-    e.stopPropagation();
-    const now=performance.now();
-    if(now-lastMenuBtnAt<280) return;
-    lastMenuBtnAt=now;
-    const menu=$('uploadMenu');
-    const willOpen=!menu.classList.contains('open');
-    menu.classList.toggle('open',willOpen);
-    $('uploadMenuBtn').classList.toggle('active',willOpen);
-    if(willOpen) uploadMenuOpenedAt=now;
-  });
-  document.addEventListener('click',e=>{
-    if(e.target.closest && e.target.closest('.upload-wrap')) return;
-    if(performance.now()-uploadMenuOpenedAt<350) return;
-    $('uploadMenu').classList.remove('open');
-    $('uploadMenuBtn').classList.remove('active');
-  });
-  $('demoPhotosBtn').addEventListener('click',dedupeClick(async()=>{
-    $('uploadMenu').classList.remove('open');
-    const files=[];
-    const palettes=[['#0b2545','#1b6ca8','#ffd166'],['#2a0a2e','#c9184a','#ffccd5'],['#062c2b','#1fa187','#f9c74f'],['#3a0ca3','#7209b7','#4cc9f0'],['#4a1c02','#d97706','#fef3c7']];
-    for(let i=0;i<12;i++){
-      const c=document.createElement('canvas');c.width=600;c.height=750;
-      const ctx=c.getContext('2d');
-      const p=palettes[i%palettes.length];
-      const g=ctx.createLinearGradient(0,0,0,750);
-      g.addColorStop(0,p[0]);g.addColorStop(1,p[1]);
-      ctx.fillStyle=g;ctx.fillRect(0,0,600,750);
-      // 星空与光晕
-      const rg=ctx.createRadialGradient(300,230,10,300,230,320);
-      rg.addColorStop(0,'rgba(255,240,200,.45)');rg.addColorStop(1,'rgba(255,240,200,0)');
-      ctx.fillStyle=rg;ctx.fillRect(0,0,600,750);
-      ctx.fillStyle='rgba(255,255,255,.85)';
-      for(let s=0;s<70;s++){ctx.beginPath();ctx.arc((s*97)%600,(s*61)%420,1+(s%3),0,Math.PI*2);ctx.fill();}
-      // 月亮
-      ctx.fillStyle=p[2];ctx.beginPath();ctx.arc(420,150,58,0,Math.PI*2);ctx.fill();
-      // 雪山
-      ctx.fillStyle='rgba(240,248,255,.92)';
-      ctx.beginPath();ctx.moveTo(0,520);ctx.lineTo(160,290+i*6);ctx.lineTo(310,470);ctx.lineTo(440,260+i*4);ctx.lineTo(600,490);ctx.lineTo(600,750);ctx.lineTo(0,750);ctx.fill();
-      ctx.fillStyle='rgba(130,170,210,.55)';
-      ctx.beginPath();ctx.moveTo(160,290+i*6);ctx.lineTo(310,470);ctx.lineTo(210,560);ctx.lineTo(120,460);ctx.closePath();ctx.fill();
-      // 雪松树影
-      ctx.fillStyle='rgba(6,40,36,.85)';
-      for(let t=0;t<7;t++){
-        const x=55+t*85,y=600+(t%2)*22,s=42+(t%3)*12;
-        ctx.beginPath();ctx.moveTo(x,y-s*2.2);ctx.lineTo(x-s,y);ctx.lineTo(x+s,y);ctx.closePath();ctx.fill();
-      }
-      // 爱心/祝福语贴纸感
-      ctx.font='bold 44px Georgia, serif';ctx.fillStyle='#fff6d6';ctx.textAlign='center';
-      ctx.fillText(['LOVE','NOEL','JOY','WISH','HOPE','2026'][i%6],300,682);
-      const blob=await new Promise(res=>c.toBlob(res,'image/png'));
-      files.push(new File([blob],'冬日回忆_'+(i+1)+'.png',{type:'image/png'}));
-    }
-    handleIncomingFiles(files,'示例照片');
-  },1500));
-  $('photoInput').addEventListener('change',e=>{
-    $('uploadMenu').classList.remove('open');$('uploadMenuBtn').classList.remove('active');
-    if(e.target.files.length) handleIncomingFiles(e.target.files,'图片上传');
-    e.target.value='';
-  });
-  $('menuPhotoInput').addEventListener('change',e=>{
-    $('uploadMenu').classList.remove('open');$('uploadMenuBtn').classList.remove('active');
-    if(e.target.files.length) handleIncomingFiles(e.target.files,'批量上传');
-    e.target.value='';
-  });
-  $('folderInput').addEventListener('change',e=>{
-    $('uploadMenu').classList.remove('open');$('uploadMenuBtn').classList.remove('active');
-    if(e.target.files.length) handleIncomingFiles(e.target.files,'文件夹上传');
-    e.target.value='';
-  });
-
-  let clearArmed=false,clearArmedAt=0,clearTimer=null;
-  $('clearPhotosBtn').addEventListener('click',dedupeClick(()=>{
-    const now=performance.now();
-    if(!clearArmed || now-clearArmedAt<500){
-      clearArmed=true;clearArmedAt=now;
-      $('clearBtnLabel').textContent='再点一次确认清空';
-      clearTimeout(clearTimer);
-      clearTimer=setTimeout(()=>{clearArmed=false;$('clearBtnLabel').textContent='清空照片，恢复装饰卡';},3000);
-      return;
-    }
-    clearArmed=false;$('clearBtnLabel').textContent='清空照片，恢复装饰卡';
-    userPhotos.length=0;
-    saveAllPhotos([]);
-    if(pinnedItem) pinnedItem=null;
-    reconcilePhotos();
-    $('uploadMenu').classList.remove('open');
-    toast('已清空照片，装饰卡已恢复');
-  },120));
-
-  // 拖拽上传（支持直接拖入整个文件夹，自动递归遍历）
-  let dragDepth=0;
-  window.addEventListener('dragenter',e=>{e.preventDefault();dragDepth++;$('dropOverlay').classList.add('show');});
-  window.addEventListener('dragover',e=>{e.preventDefault();});
-  window.addEventListener('dragleave',e=>{e.preventDefault();dragDepth=Math.max(0,dragDepth-1);if(dragDepth===0)$('dropOverlay').classList.remove('show');});
-  window.addEventListener('drop',async e=>{
-    e.preventDefault();dragDepth=0;$('dropOverlay').classList.remove('show');
-    const files=[];
-    const items=e.dataTransfer?e.dataTransfer.items:[];
-    const entries=[];
-    if(items) for(const it of items){ if(it.webkitGetAsEntry){ const en=it.webkitGetAsEntry(); if(en) entries.push(en); } }
-    async function walk(entry){
-      if(entry.isFile){
-        await new Promise(res=>entry.file(f=>{files.push(f);res();},()=>res()));
-      }else if(entry.isDirectory){
-        const reader=entry.createReader();
-        let batch=[];
-        do{
-          batch=await new Promise(res=>reader.readEntries(res,()=>res([])));
-          for(const b of batch) await walk(b);
-        }while(batch.length>0);
+  async function runPhotoJobs(jobs,concurrency,onDone){
+    let idx=0;
+    async function worker(){
+      while(idx<jobs.length){
+        const job=jobs[idx++];
+        await job();
       }
     }
-    if(entries.length){ for(const en of entries) await walk(en); }
-    else if(e.dataTransfer && e.dataTransfer.files.length){ files.push(...Array.from(e.dataTransfer.files)); }
-    handleIncomingFiles(files,'拖拽上传');
-  });
+    const workers=[];
+    for(let i=0;i<Math.min(concurrency,jobs.length);i++) workers.push(worker());
+    await Promise.all(workers);
+    if(onDone) onDone();
+  }
 
-  // 恢复持久化照片
-  loadSavedPhotos().then(list=>{
-    if(list.length){
-      userPhotos.push(...list);
-      reconcilePhotos();
-      toast('已从浏览器记忆中恢复 '+list.length+' 张照片',2800);
-    }
-  });
+  rebuildPickList();
+  (function startPresetPhotos(){
+    const jobs=reconcilePhotos();
+    toast('正在挂上 '+jobs.length+' 张照片…',3200);
+    runPhotoJobs(jobs,6,()=>{
+      const st=window.__presetPhotos;
+      st.done=true;
+      celebrate();
+      if(st.failed===0) toast('✨ '+st.loaded+' 张照片已全部挂上圣诞树！',3800);
+      else toast('已挂上 '+st.loaded+' 张照片，'+st.failed+' 张加载失败',4200);
+    });
+  })();
 
   /* ================= 悬浮 / 点击照片放大 ================= */
   const raycaster=new THREE.Raycaster();
