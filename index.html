@@ -226,7 +226,9 @@
   #loadingOverlay.done{opacity:0;visibility:hidden;pointer-events:none;display:none}
   .loader-bar{width:250px;height:6px;border-radius:999px;background:rgba(255,230,170,.15);margin-top:24px;overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.4)}
   .loader-bar-fill{width:0%;height:100%;background:linear-gradient(90deg,#dca038,#ffe9ad);border-radius:999px;transition:width .2s ease}
-  .loader-pct{font-family:"Cinzel",Georgia,serif;font-size:13px;letter-spacing:2px;color:#f4d58d;margin-top:11px}
+  .loader-bar{position:relative}
+  .loader-bar-fill.indet{position:absolute;width:42%;left:0;transition:none;animation:loaderSlide 1.25s ease-in-out infinite}
+  @keyframes loaderSlide{0%{transform:translateX(-110%)}100%{transform:translateX(350%)}}
   .loader-star{font-size:56px;color:#ffd86b;text-shadow:0 0 35px rgba(255,196,70,.8);animation:spin 6s linear infinite}
   .loader-title{font-family:"Noto Serif SC","Songti SC",serif;font-weight:600;font-size:clamp(18px,4.6vw,25px);letter-spacing:1px;line-height:1.4;color:#ffe8ae;margin:16px auto 0;text-align:center;white-space:nowrap;max-width:94vw}
   .loader-sub{font-size:12px;letter-spacing:2px;color:rgba(255,238,198,.78);margin-top:10px;text-align:center;white-space:nowrap;max-width:94vw}
@@ -262,6 +264,19 @@
 </style>
 </head>
 <body>
+<script>
+// 提前并行拉取首批 50 张网页压缩图，让图片下载与 3D 初始化同时进行
+window.__earlyImgs=[];
+(function(){
+  var urls=["./image_opt/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20261225095255_78_139.jpg","./image_opt/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20261225095255_79_139.jpg","./image_opt/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20261225095255_80_139.jpg","./image_opt/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20261225095255_82_139.jpg","./image_opt/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20261225095255_83_139.jpg","./image_opt/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20261225095255_84_139.jpg","./image_opt/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20261225095255_85_139.jpg","./image_opt/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20261225095255_86_139.jpg","./image_opt/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20261225095255_87_139.jpg","./image_opt/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20261225095255_88_139.jpg","./image_opt/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20261225095255_89_139.jpg","./image_opt/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20261225095255_90_139.jpg","./image_opt/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20261225095255_91_139.jpg","./image_opt/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20261225095255_92_139.jpg","./image_opt/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20261225095255_93_139.jpg","./image_opt/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20261225095255_94_139.jpg","./image_opt/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20261225095255_95_139.jpg","./image_opt/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20261225095255_96_139.jpg","./image_opt/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20261225095255_97_139.jpg","./image_opt/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20261225095255_98_139.jpg","./image_opt/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20261225095255_99_139.jpg","./image_opt/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20261225095255_100_139.jpg","./image_opt/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20261225095255_101_139.jpg","./image_opt/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20261225095255_102_139.jpg","./image_opt/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20261225095255_103_139.jpg","./image_opt/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20261225095255_104_139.jpg","./image_opt/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20261225095255_105_139.jpg","./image_opt/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20261225095255_106_139.jpg","./image_opt/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20261225095255_107_139.jpg","./image_opt/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20261225095255_108_139.jpg","./image_opt/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20261225095255_109_139.jpg","./image_opt/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20261225095255_110_139.jpg","./image_opt/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20261225095255_111_139.jpg","./image_opt/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20261225095255_112_139.jpg","./image_opt/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20261225095255_113_139.jpg","./image_opt/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20261225095255_114_139.jpg","./image_opt/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20261225095255_115_139.jpg","./image_opt/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20261225095255_116_139.jpg","./image_opt/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20261225095255_117_139.jpg","./image_opt/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20261225095255_118_139.jpg","./image_opt/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20261225095255_119_139.jpg","./image_opt/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20261225095255_120_139.jpg","./image_opt/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20261225095255_121_139.jpg","./image_opt/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20261225095255_122_139.jpg","./image_opt/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20261225095255_123_139.jpg","./image_opt/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20261225095255_124_139.jpg","./image_opt/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20261225095255_125_139.jpg","./image_opt/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20261225095255_126_139.jpg","./image_opt/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20261225095255_127_139.jpg","./image_opt/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20261225095255_128_139.jpg"];
+  for(var i=0;i<urls.length;i++){
+    var im=new Image();
+    im.decoding='async';
+    im.src=urls[i];
+    window.__earlyImgs.push(im);
+  }
+})();
+</script>
 
 <div class="stars-bg" id="starsBg"></div>
 <div id="danmakuLayer"></div>
@@ -292,7 +307,7 @@
   <div class="title-sub">平 安 喜 乐 · 天 天 开 心</div>
 </div>
 
-<audio id="bgm" loop preload="auto" playsinline webkit-playsinline></audio>
+<audio id="bgm" src="./Lonely%20Christmas.mp3" loop preload="auto" playsinline webkit-playsinline></audio>
 
 <div id="activePhotoLabel" class="glass"></div>
 
@@ -320,8 +335,7 @@
   <div class="loader-star">✦</div>
   <div class="loader-title">小红，2027 圣诞快乐呀！🎄</div>
   <div class="loader-sub" id="loaderSub">正在加载图片，马上点亮圣诞树…</div>
-  <div class="loader-bar"><div class="loader-bar-fill" id="loaderBarFill"></div></div>
-  <div class="loader-pct" id="loaderPct">0 / 99</div>
+  <div class="loader-bar"><div class="loader-bar-fill indet" id="loaderBarFill"></div></div>
 </div>
 
 <script>
@@ -2454,22 +2468,9 @@ function bootChristmas(){
     document.addEventListener('WeixinJSBridgeReady',unlockWechat,false);
   }
 
-  // 先把整首 MP3 预取为内存 Blob，播放时不依赖边下边播与 Range 请求，移动网络下最稳
-  (function preloadAudioBlob(){
-    fetch('./Lonely%20Christmas.mp3',{cache:'default'}).then(r=>{
-      if(!r.ok) throw new Error('HTTP '+r.status);
-      return r.blob();
-    }).then(blob=>{
-      if(!blob || !blob.size) throw new Error('empty audio');
-      audio.src=URL.createObjectURL(blob);
-      audio.load();
-      playNow();
-    }).catch(()=>{
-      audio.src='./Lonely%20Christmas.mp3';
-      audio.load();
-      playNow();
-    });
-  })();
+  audio.src='./Lonely%20Christmas.mp3';
+  audio.load();
+  playNow();
   updateMusicUI();
 
   /* ================= 3D 场景 ================= */
@@ -3178,8 +3179,8 @@ function bootChristmas(){
     }
   })();
 
-  const sharedCardGeo=new THREE.PlaneGeometry(1.34,1.71);
-  const sharedBackGeo=new THREE.BoxGeometry(1.38,1.75,0.036);
+  const sharedCardGeo=new THREE.PlaneGeometry(1.44,1.84);
+  const sharedBackGeo=new THREE.BoxGeometry(1.48,1.88,0.036);
   const sharedStringGeo=new THREE.CylinderGeometry(0.009,0.009,0.62,5);
   const sharedPinGeo=new THREE.SphereGeometry(0.045,10,8);
   const sharedBackMat=new THREE.MeshStandardMaterial({color:0xd9a441,metalness:0.86,roughness:0.24});
@@ -3286,34 +3287,21 @@ function bootChristmas(){
     const t=new THREE.CanvasTexture(c);t.minFilter=THREE.LinearFilter;return t;
   })();
 
-  async function blobToCardTexture(item,photoBlob){
+  function drawPhotoSourceToCard(item,sourceImg){
     const c=document.createElement('canvas');c.width=512;c.height=656;
     const ctx=c.getContext('2d');
-    const sourceBlob=photoBlob||item.blob;
-    let bmp=null,url=null;
-    try{
-      if(window.createImageBitmap){ bmp=await createImageBitmap(sourceBlob); }
-    }catch(e){}
-    if(!bmp){
-      url=URL.createObjectURL(sourceBlob);
-      bmp=await new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=url;});
-    }
     drawCardBase(ctx);
-    const iw=bmp.width||bmp.naturalWidth,ih=bmp.height||bmp.naturalHeight;
+    const iw=sourceImg.naturalWidth||sourceImg.width, ih=sourceImg.naturalHeight||sourceImg.height;
     const tx=26,ty=26,tw=460,th=548;
     const scale=Math.max(tw/iw,th/ih);
     const dw=iw*scale,dh=ih*scale;
     ctx.save();
     roundRectPath(ctx,tx,ty,tw,th,14);ctx.clip();
     ctx.fillStyle='#2b1b14';ctx.fillRect(tx,ty,tw,th);
-    ctx.drawImage(bmp,tx+(tw-dw)/2,ty+(th-dh)/2,dw,dh);
+    ctx.drawImage(sourceImg,tx+(tw-dw)/2,ty+(th-dh)/2,dw,dh);
     ctx.restore();
     ctx.strokeStyle='rgba(184,134,46,.45)';ctx.lineWidth=2;ctx.strokeRect(tx-2,ty-2,tw+4,th+4);
-    const cleanName=(item.name||'').replace(/\.[^.]+$/,'').replace(/^\d+[_-]/,'').trim();
-    drawCardFooter(ctx,item.caption||cleanName||'Merry Christmas');
-    if(url) URL.revokeObjectURL(url);
-    if(bmp.close) bmp.close();
-    if(item.texture){ item.texture.dispose(); }
+    drawCardFooter(ctx,item.caption||'Merry Christmas');
     const t=new THREE.CanvasTexture(c);
     t.minFilter=THREE.LinearFilter;
     item.texture=t;
@@ -3366,123 +3354,132 @@ function bootChristmas(){
   }
 
   // 默认从同目录 image 文件夹自动挂载全部照片（无需手动上传）
-  const PRELOAD_FILES=["微信图片_20261225095255_78_139.jpg","微信图片_20261225095255_79_139.jpg","微信图片_20261225095255_80_139.jpg","微信图片_20261225095255_82_139.jpg","微信图片_20261225095255_83_139.jpg","微信图片_20261225095255_84_139.jpg","微信图片_20261225095255_85_139.jpg","微信图片_20261225095255_86_139.jpg","微信图片_20261225095255_87_139.jpg","微信图片_20261225095255_88_139.jpg","微信图片_20261225095255_89_139.jpg","微信图片_20261225095255_90_139.jpg","微信图片_20261225095255_91_139.jpg","微信图片_20261225095255_92_139.jpg","微信图片_20261225095255_93_139.jpg","微信图片_20261225095255_94_139.jpg","微信图片_20261225095255_95_139.jpg","微信图片_20261225095255_96_139.jpg","微信图片_20261225095255_97_139.jpg","微信图片_20261225095255_98_139.jpg","微信图片_20261225095255_99_139.jpg","微信图片_20261225095255_100_139.jpg","微信图片_20261225095255_101_139.jpg","微信图片_20261225095255_102_139.jpg","微信图片_20261225095255_103_139.jpg","微信图片_20261225095255_104_139.jpg","微信图片_20261225095255_105_139.jpg","微信图片_20261225095255_106_139.jpg","微信图片_20261225095255_107_139.jpg","微信图片_20261225095255_108_139.jpg","微信图片_20261225095255_109_139.jpg","微信图片_20261225095255_110_139.jpg","微信图片_20261225095255_111_139.jpg","微信图片_20261225095255_112_139.jpg","微信图片_20261225095255_113_139.jpg","微信图片_20261225095255_114_139.jpg","微信图片_20261225095255_115_139.jpg","微信图片_20261225095255_116_139.jpg","微信图片_20261225095255_117_139.jpg","微信图片_20261225095255_118_139.jpg","微信图片_20261225095255_119_139.jpg","微信图片_20261225095255_120_139.jpg","微信图片_20261225095255_121_139.jpg","微信图片_20261225095255_122_139.jpg","微信图片_20261225095255_123_139.jpg","微信图片_20261225095255_124_139.jpg","微信图片_20261225095255_125_139.jpg","微信图片_20261225095255_126_139.jpg","微信图片_20261225095255_127_139.jpg","微信图片_20261225095255_128_139.jpg","微信图片_20261225095255_129_139.jpg","微信图片_20261225095255_130_139.jpg","微信图片_20261225095255_131_139.jpg","微信图片_20261225095255_132_139.jpg","微信图片_20261225095255_133_139.jpg","微信图片_20261225095255_134_139.jpg","微信图片_20261225095255_135_139.jpg","微信图片_20261225095255_136_139.jpg","微信图片_20261225095255_137_139.jpg","微信图片_20261225095255_138_139.jpg","微信图片_20261225095255_139_139.jpg","微信图片_20261225095255_140_139.jpg","微信图片_20261225095255_141_139.jpg","微信图片_20261225095255_142_139.jpg","微信图片_20261225095255_143_139.jpg","微信图片_20261225095255_144_139.jpg","微信图片_20261225095255_145_139.jpg","微信图片_20261225095255_146_139.jpg","微信图片_20261225095255_147_139.jpg","微信图片_20261225095255_148_139.jpg","微信图片_20261225095255_149_139.jpg","微信图片_20261225095255_150_139.jpg","微信图片_20261225095255_151_139.jpg","微信图片_20261225095255_152_139.jpg","微信图片_20261225095255_153_139.jpg","微信图片_20261225095255_154_139.jpg","微信图片_20261225095255_155_139.jpg","微信图片_20261225095255_156_139.jpg","微信图片_20261225095255_157_139.jpg","微信图片_20261225095255_158_139.jpg","微信图片_20261225095255_159_139.jpg","微信图片_20261225095255_160_139.jpg","微信图片_20261225095255_161_139.jpg","微信图片_20261225095255_162_139.jpg","微信图片_20261225095255_163_139.jpg","微信图片_20261225095255_164_139.jpg","微信图片_20261225095255_165_139.jpg","微信图片_20261225095255_166_139.jpg","微信图片_20261225095255_167_139.jpg","微信图片_20261225095255_168_139.jpg","微信图片_20261225095255_169_139.jpg","微信图片_20261225095255_170_139.jpg","微信图片_20261225095255_171_139.jpg","微信图片_20261225095255_172_139.jpg","微信图片_20261225095255_173_139.jpg","微信图片_20261225095255_174_139.jpg","微信图片_20261225095255_175_139.jpg","微信图片_20261225095255_176_139.jpg","ScreenShot_2026-12-25_100423_151.png"];
+  // image_opt 网页压缩小图优先，加载失败时回退 image 原图
+  const PHOTO_MAP=[{"opt":"微信图片_20261225095255_78_139.jpg","orig":"微信图片_20261225095255_78_139.jpg"},{"opt":"微信图片_20261225095255_79_139.jpg","orig":"微信图片_20261225095255_79_139.jpg"},{"opt":"微信图片_20261225095255_80_139.jpg","orig":"微信图片_20261225095255_80_139.jpg"},{"opt":"微信图片_20261225095255_82_139.jpg","orig":"微信图片_20261225095255_82_139.jpg"},{"opt":"微信图片_20261225095255_83_139.jpg","orig":"微信图片_20261225095255_83_139.jpg"},{"opt":"微信图片_20261225095255_84_139.jpg","orig":"微信图片_20261225095255_84_139.jpg"},{"opt":"微信图片_20261225095255_85_139.jpg","orig":"微信图片_20261225095255_85_139.jpg"},{"opt":"微信图片_20261225095255_86_139.jpg","orig":"微信图片_20261225095255_86_139.jpg"},{"opt":"微信图片_20261225095255_87_139.jpg","orig":"微信图片_20261225095255_87_139.jpg"},{"opt":"微信图片_20261225095255_88_139.jpg","orig":"微信图片_20261225095255_88_139.jpg"},{"opt":"微信图片_20261225095255_89_139.jpg","orig":"微信图片_20261225095255_89_139.jpg"},{"opt":"微信图片_20261225095255_90_139.jpg","orig":"微信图片_20261225095255_90_139.jpg"},{"opt":"微信图片_20261225095255_91_139.jpg","orig":"微信图片_20261225095255_91_139.jpg"},{"opt":"微信图片_20261225095255_92_139.jpg","orig":"微信图片_20261225095255_92_139.jpg"},{"opt":"微信图片_20261225095255_93_139.jpg","orig":"微信图片_20261225095255_93_139.jpg"},{"opt":"微信图片_20261225095255_94_139.jpg","orig":"微信图片_20261225095255_94_139.jpg"},{"opt":"微信图片_20261225095255_95_139.jpg","orig":"微信图片_20261225095255_95_139.jpg"},{"opt":"微信图片_20261225095255_96_139.jpg","orig":"微信图片_20261225095255_96_139.jpg"},{"opt":"微信图片_20261225095255_97_139.jpg","orig":"微信图片_20261225095255_97_139.jpg"},{"opt":"微信图片_20261225095255_98_139.jpg","orig":"微信图片_20261225095255_98_139.jpg"},{"opt":"微信图片_20261225095255_99_139.jpg","orig":"微信图片_20261225095255_99_139.jpg"},{"opt":"微信图片_20261225095255_100_139.jpg","orig":"微信图片_20261225095255_100_139.jpg"},{"opt":"微信图片_20261225095255_101_139.jpg","orig":"微信图片_20261225095255_101_139.jpg"},{"opt":"微信图片_20261225095255_102_139.jpg","orig":"微信图片_20261225095255_102_139.jpg"},{"opt":"微信图片_20261225095255_103_139.jpg","orig":"微信图片_20261225095255_103_139.jpg"},{"opt":"微信图片_20261225095255_104_139.jpg","orig":"微信图片_20261225095255_104_139.jpg"},{"opt":"微信图片_20261225095255_105_139.jpg","orig":"微信图片_20261225095255_105_139.jpg"},{"opt":"微信图片_20261225095255_106_139.jpg","orig":"微信图片_20261225095255_106_139.jpg"},{"opt":"微信图片_20261225095255_107_139.jpg","orig":"微信图片_20261225095255_107_139.jpg"},{"opt":"微信图片_20261225095255_108_139.jpg","orig":"微信图片_20261225095255_108_139.jpg"},{"opt":"微信图片_20261225095255_109_139.jpg","orig":"微信图片_20261225095255_109_139.jpg"},{"opt":"微信图片_20261225095255_110_139.jpg","orig":"微信图片_20261225095255_110_139.jpg"},{"opt":"微信图片_20261225095255_111_139.jpg","orig":"微信图片_20261225095255_111_139.jpg"},{"opt":"微信图片_20261225095255_112_139.jpg","orig":"微信图片_20261225095255_112_139.jpg"},{"opt":"微信图片_20261225095255_113_139.jpg","orig":"微信图片_20261225095255_113_139.jpg"},{"opt":"微信图片_20261225095255_114_139.jpg","orig":"微信图片_20261225095255_114_139.jpg"},{"opt":"微信图片_20261225095255_115_139.jpg","orig":"微信图片_20261225095255_115_139.jpg"},{"opt":"微信图片_20261225095255_116_139.jpg","orig":"微信图片_20261225095255_116_139.jpg"},{"opt":"微信图片_20261225095255_117_139.jpg","orig":"微信图片_20261225095255_117_139.jpg"},{"opt":"微信图片_20261225095255_118_139.jpg","orig":"微信图片_20261225095255_118_139.jpg"},{"opt":"微信图片_20261225095255_119_139.jpg","orig":"微信图片_20261225095255_119_139.jpg"},{"opt":"微信图片_20261225095255_120_139.jpg","orig":"微信图片_20261225095255_120_139.jpg"},{"opt":"微信图片_20261225095255_121_139.jpg","orig":"微信图片_20261225095255_121_139.jpg"},{"opt":"微信图片_20261225095255_122_139.jpg","orig":"微信图片_20261225095255_122_139.jpg"},{"opt":"微信图片_20261225095255_123_139.jpg","orig":"微信图片_20261225095255_123_139.jpg"},{"opt":"微信图片_20261225095255_124_139.jpg","orig":"微信图片_20261225095255_124_139.jpg"},{"opt":"微信图片_20261225095255_125_139.jpg","orig":"微信图片_20261225095255_125_139.jpg"},{"opt":"微信图片_20261225095255_126_139.jpg","orig":"微信图片_20261225095255_126_139.jpg"},{"opt":"微信图片_20261225095255_127_139.jpg","orig":"微信图片_20261225095255_127_139.jpg"},{"opt":"微信图片_20261225095255_128_139.jpg","orig":"微信图片_20261225095255_128_139.jpg"},{"opt":"微信图片_20261225095255_129_139.jpg","orig":"微信图片_20261225095255_129_139.jpg"},{"opt":"微信图片_20261225095255_130_139.jpg","orig":"微信图片_20261225095255_130_139.jpg"},{"opt":"微信图片_20261225095255_131_139.jpg","orig":"微信图片_20261225095255_131_139.jpg"},{"opt":"微信图片_20261225095255_132_139.jpg","orig":"微信图片_20261225095255_132_139.jpg"},{"opt":"微信图片_20261225095255_133_139.jpg","orig":"微信图片_20261225095255_133_139.jpg"},{"opt":"微信图片_20261225095255_134_139.jpg","orig":"微信图片_20261225095255_134_139.jpg"},{"opt":"微信图片_20261225095255_135_139.jpg","orig":"微信图片_20261225095255_135_139.jpg"},{"opt":"微信图片_20261225095255_136_139.jpg","orig":"微信图片_20261225095255_136_139.jpg"},{"opt":"微信图片_20261225095255_137_139.jpg","orig":"微信图片_20261225095255_137_139.jpg"},{"opt":"微信图片_20261225095255_138_139.jpg","orig":"微信图片_20261225095255_138_139.jpg"},{"opt":"微信图片_20261225095255_139_139.jpg","orig":"微信图片_20261225095255_139_139.jpg"},{"opt":"微信图片_20261225095255_140_139.jpg","orig":"微信图片_20261225095255_140_139.jpg"},{"opt":"微信图片_20261225095255_141_139.jpg","orig":"微信图片_20261225095255_141_139.jpg"},{"opt":"微信图片_20261225095255_142_139.jpg","orig":"微信图片_20261225095255_142_139.jpg"},{"opt":"微信图片_20261225095255_143_139.jpg","orig":"微信图片_20261225095255_143_139.jpg"},{"opt":"微信图片_20261225095255_144_139.jpg","orig":"微信图片_20261225095255_144_139.jpg"},{"opt":"微信图片_20261225095255_145_139.jpg","orig":"微信图片_20261225095255_145_139.jpg"},{"opt":"微信图片_20261225095255_146_139.jpg","orig":"微信图片_20261225095255_146_139.jpg"},{"opt":"微信图片_20261225095255_147_139.jpg","orig":"微信图片_20261225095255_147_139.jpg"},{"opt":"微信图片_20261225095255_148_139.jpg","orig":"微信图片_20261225095255_148_139.jpg"},{"opt":"微信图片_20261225095255_149_139.jpg","orig":"微信图片_20261225095255_149_139.jpg"},{"opt":"微信图片_20261225095255_150_139.jpg","orig":"微信图片_20261225095255_150_139.jpg"},{"opt":"微信图片_20261225095255_151_139.jpg","orig":"微信图片_20261225095255_151_139.jpg"},{"opt":"微信图片_20261225095255_152_139.jpg","orig":"微信图片_20261225095255_152_139.jpg"},{"opt":"微信图片_20261225095255_153_139.jpg","orig":"微信图片_20261225095255_153_139.jpg"},{"opt":"微信图片_20261225095255_154_139.jpg","orig":"微信图片_20261225095255_154_139.jpg"},{"opt":"微信图片_20261225095255_155_139.jpg","orig":"微信图片_20261225095255_155_139.jpg"},{"opt":"微信图片_20261225095255_156_139.jpg","orig":"微信图片_20261225095255_156_139.jpg"},{"opt":"微信图片_20261225095255_157_139.jpg","orig":"微信图片_20261225095255_157_139.jpg"},{"opt":"微信图片_20261225095255_158_139.jpg","orig":"微信图片_20261225095255_158_139.jpg"},{"opt":"微信图片_20261225095255_159_139.jpg","orig":"微信图片_20261225095255_159_139.jpg"},{"opt":"微信图片_20261225095255_160_139.jpg","orig":"微信图片_20261225095255_160_139.jpg"},{"opt":"微信图片_20261225095255_161_139.jpg","orig":"微信图片_20261225095255_161_139.jpg"},{"opt":"微信图片_20261225095255_162_139.jpg","orig":"微信图片_20261225095255_162_139.jpg"},{"opt":"微信图片_20261225095255_163_139.jpg","orig":"微信图片_20261225095255_163_139.jpg"},{"opt":"微信图片_20261225095255_164_139.jpg","orig":"微信图片_20261225095255_164_139.jpg"},{"opt":"微信图片_20261225095255_165_139.jpg","orig":"微信图片_20261225095255_165_139.jpg"},{"opt":"微信图片_20261225095255_166_139.jpg","orig":"微信图片_20261225095255_166_139.jpg"},{"opt":"微信图片_20261225095255_167_139.jpg","orig":"微信图片_20261225095255_167_139.jpg"},{"opt":"微信图片_20261225095255_168_139.jpg","orig":"微信图片_20261225095255_168_139.jpg"},{"opt":"微信图片_20261225095255_169_139.jpg","orig":"微信图片_20261225095255_169_139.jpg"},{"opt":"微信图片_20261225095255_170_139.jpg","orig":"微信图片_20261225095255_170_139.jpg"},{"opt":"微信图片_20261225095255_171_139.jpg","orig":"微信图片_20261225095255_171_139.jpg"},{"opt":"微信图片_20261225095255_172_139.jpg","orig":"微信图片_20261225095255_172_139.jpg"},{"opt":"微信图片_20261225095255_173_139.jpg","orig":"微信图片_20261225095255_173_139.jpg"},{"opt":"微信图片_20261225095255_174_139.jpg","orig":"微信图片_20261225095255_174_139.jpg"},{"opt":"微信图片_20261225095255_175_139.jpg","orig":"微信图片_20261225095255_175_139.jpg"},{"opt":"微信图片_20261225095255_176_139.jpg","orig":"微信图片_20261225095255_176_139.jpg"},{"opt":"ScreenShot_2026-12-25_100423_151.jpg","orig":"ScreenShot_2026-12-25_100423_151.png"}];
   const PHOTO_CAPTIONS=['Merry Christmas','圣诞快乐','平安喜乐','岁岁欢喜','冬日浪漫','星光与你','Merry Xmas','所愿皆甜'];
-  const userPhotos=PRELOAD_FILES.map((name,i)=>({
+  const FIRST_BATCH=Math.min(50,PHOTO_MAP.length);
+  const userPhotos=PHOTO_MAP.map((m,i)=>({
     id:'img_'+i,
-    name,
-    label:'圣诞回忆 '+(i+1)+' / '+PRELOAD_FILES.length,
-    caption:PHOTO_CAPTIONS[i%PHOTO_CAPTIONS.length],
-    url:'./image/'+encodeURIComponent(name)
+    optUrl:'./image_opt/'+encodeURIComponent(m.opt),
+    origUrl:'./image/'+encodeURIComponent(m.orig),
+    label:'圣诞回忆 '+(i+1)+' / '+PHOTO_MAP.length,
+    caption:PHOTO_CAPTIONS[i%PHOTO_CAPTIONS.length]
   }));
-  window.__presetPhotos={total:PRELOAD_FILES.length,loaded:0,failed:0,done:false};
+
+  const slotLoaded=new Array(userPhotos.length).fill(false);
+  window.__photoStage={total:userPhotos.length,visibleCount:0,revealed:false};
 
   function rebuildPickList(){
     pickMeshes=[];
-    photoItems.forEach(it=>pickMeshes.push(it.front,it.group.children[0]));
+    photoItems.forEach(it=>{ if(it.group.visible) pickMeshes.push(it.front,it.group.children[0]); });
   }
 
   function reconcilePhotos(){
-    const desired=userPhotos.map(p=>({key:'u_'+p.id,photo:p}));
-    const jobs=[];
-    desired.forEach((d,idx)=>{
-      let item=photoItems.get(d.key);
-      if(!item){
-        const free=slots.findIndex(s=>!s.usedBy);
-        if(free<0) return;
-        item=createPhotoItem(d.key,free);
-        photoItems.set(d.key,item);
-        item.texture=neutralCardTex;
-        item.frontMat.map=item.texture;item.frontMat.needsUpdate=true;
-        item.label=d.photo.label;item.caption=d.photo.caption;item.isPlaceholder=false;
-      }
-      // 贴图由统一重试加载队列负责
+    userPhotos.forEach((p,idx)=>{
+      const key='u_'+p.id;
+      if(photoItems.get(key)) return;
+      const free=slots.findIndex(s=>!s.usedBy);
+      if(free<0) return;
+      const item=createPhotoItem(key,free);
+      item.label=p.label;item.caption=p.caption;item.isPlaceholder=false;
+      item.texture=neutralCardTex; item.frontMat.map=neutralCardTex; item.frontMat.needsUpdate=true;
+      item.appearT=1;
+      item.group.visible=false; // 真实照片加载好之前不显示任何占位卡
+      photoItems.set(key,item);
     });
     rebuildPickList();
-    return jobs;
   }
 
-  async function fetchBlobTimeout(url,ms){
-    const ctrl=new AbortController();
-    const timer=setTimeout(()=>ctrl.abort(),ms);
+  function loadImgFromElement(img,src,ms){
+    return new Promise((resolve,reject)=>{
+      let finished=false;
+      const timer=setTimeout(()=>{ if(!finished){finished=true;reject(new Error('timeout'));} },ms||20000);
+      const onOk=()=>{ if(finished)return; finished=true; clearTimeout(timer); resolve(img); };
+      const onErr=()=>{ if(finished)return; finished=true; clearTimeout(timer); reject(new Error('img err')); };
+      if(img.complete && img.naturalWidth>0){ onOk(); return; }
+      img.onload=onOk; img.onerror=onErr;
+      if(src){ const abs=new URL(src,location.href).href; if(img.src!==abs) img.src=src; }
+    });
+  }
+
+  async function loadSlotTexture(idx){
+    const p=userPhotos[idx];
+    const item=photoItems.get('u_'+p.id);
+    if(!item || slotLoaded[idx]) return true;
+    let img=null;
     try{
-      const r=await fetch(url,{signal:ctrl.signal,cache:'default'});
-      if(!r.ok) throw new Error('HTTP '+r.status);
-      return await r.blob();
-    }finally{ clearTimeout(timer); }
-  }
-
-  const photoStates=userPhotos.map(()=>({ok:false}));
-  window.__presetPhotos={total:userPhotos.length,loaded:0,failed:0,done:false};
-
-  async function loadOnePhoto(idx){
-    const photo=userPhotos[idx];
-    const item=photoItems.get('u_'+photo.id);
-    if(!item || photoStates[idx].ok) return;
+      if(idx<FIRST_BATCH && window.__earlyImgs && window.__earlyImgs[idx]){
+        img=await loadImgFromElement(window.__earlyImgs[idx],p.optUrl,18000);
+      }else{
+        const im=new Image(); im.decoding='async';
+        img=await loadImgFromElement(im,p.optUrl,18000);
+      }
+    }catch(e){
+      try{
+        const im=new Image(); im.decoding='async';
+        img=await loadImgFromElement(im,p.origUrl,20000);
+      }catch(e2){
+        return false;
+      }
+    }
     try{
-      const blob=await fetchBlobTimeout(photo.url,45000);
-      await blobToCardTexture(item,blob);
-      photoStates[idx].ok=true;
-      window.__presetPhotos.loaded++;
-    }catch(err){
-      console.warn('照片本轮加载未完成，稍后重试：'+photo.name,err && err.message);
+      drawPhotoSourceToCard(item,img);
+    }catch(e){ return false; }
+    slotLoaded[idx]=true;
+    item.group.visible=true;
+    item.appearT = window.__photoStage.revealed ? 0 : 1; // 观看中加载出来的照片带淡入效果
+    rebuildPickList();
+    window.__photoStage.visibleCount++;
+    return true;
+  }
+
+  async function runPool(indices,concurrency){
+    let i=0;
+    async function worker(){
+      while(i<indices.length){ const k=indices[i++]; await loadSlotTexture(k); }
     }
-    const doneOk=photoStates.filter(x=>x.ok).length;
-    const remaining=userPhotos.length-doneOk;
-    $('loaderPct').textContent=doneOk+' / '+userPhotos.length;
-    $('loaderBarFill').style.width=Math.round(doneOk/userPhotos.length*100)+'%';
-    $('loaderSub').textContent=remaining===0?'加载完成，正在点亮圣诞树…':(remaining<15?'即将完成，正在加载剩余 '+remaining+' 张…':'正在加载图片，马上点亮圣诞树…');
+    const ws=[];
+    for(let k=0;k<Math.min(concurrency,indices.length);k++) ws.push(worker());
+    await Promise.all(ws);
   }
 
-  async function loadAllWithRetry(){
-    // 第一轮并发 5，避免移动端网络过载互相拖慢
-    for(let round=1;round<=12;round++){
-      const pending=[];
-      for(let i=0;i<userPhotos.length;i++) if(!photoStates[i].ok) pending.push(i);
-      if(!pending.length) break;
-      if(round>1) $('loaderSub').textContent='网络较慢，正在重试加载剩余 '+pending.length+' 张…';
-      let idx=0;
-      async function worker(){
-        while(idx<pending.length){
-          const my=idx++; await loadOnePhoto(pending[my]);
-        }
-      }
-      const ws=[];
-      for(let k=0;k<Math.min(round===1?5:4,pending.length);k++) ws.push(worker());
-      await Promise.all(ws);
-      if(photoStates.some(x=>!x.ok)) await new Promise(r=>setTimeout(r,900));
+  let revealed=false;
+  function revealTree(){
+    if(revealed) return;
+    revealed=true;
+    window.__photoStage.revealed=true;
+    $('loadingOverlay').classList.add('done');
+    camera.position.copy(introStartPos);
+    introActive=true;introT=0;controls.enabled=false;
+    setTimeout(celebrate,180);
+    if(audio.paused && playIntent){
+      setTimeout(()=>{ if(audio.paused) toast('🎵 点一下屏幕或左上角唱片，开启《Lonely Christmas》',5500); },700);
     }
-    revealTreeWithAllPhotos();
   }
 
-  let allPhotosRevealed=false;
-  function revealTreeWithAllPhotos(){
-    if(allPhotosRevealed) return;
-    // 只有全部真实照片都加载成功才关闭加载页（极端兜底 150 秒才放行）
-    const allOk=photoStates.every(x=>x.ok);
-    if(!allOk && (performance.now()-(window.__loadStartTime||0))<150000) return;
-    allPhotosRevealed=true;
-    window.__presetPhotos.done=true;
-    window.__presetPhotos.loaded=photoStates.filter(x=>x.ok).length;
-    $('loaderSub').textContent='加载完成，正在点亮圣诞树…';
-    $('loaderBarFill').style.width='100%';
-    setTimeout(()=>{
-      $('loadingOverlay').classList.add('done');
-      camera.position.copy(introStartPos);
-      introActive=true;introT=0;controls.enabled=false;
-      setTimeout(celebrate,200);
-      if(audio.paused && playIntent){
-        setTimeout(()=>toast('🎵 点一下屏幕或左上角唱片，开启《Lonely Christmas》',6000),600);
-      }
-    },250);
-  }
+  reconcilePhotos();
+  (async function bootPhotoStages(){
+    const firstIdx=[]; for(let i=0;i<FIRST_BATCH;i++) firstIdx.push(i);
+    // 首批 50 张加载完成，或最多 9 秒兜底，先到先放行（绝不卡几分钟）
+    await Promise.race([
+      runPool(firstIdx,8),
+      new Promise(r=>setTimeout(r,9000))
+    ]);
+    revealTree();
 
-  window.__loadStartTime=performance.now();
-  rebuildPickList();
-  (function startPresetPhotos(){
-    reconcilePhotos();
-    $('loaderPct').textContent='0 / '+userPhotos.length;
-    loadAllWithRetry();
+    // 其余照片在观看期间后台慢慢加载
+    const restIdx=[];
+    for(let i=0;i<userPhotos.length;i++) if(!slotLoaded[i]) restIdx.push(i);
+    await runPool(restIdx,4);
+
+    // 失败/未完成的在后台静默循环重试，直到全部挂上
+    for(let round=0;round<30;round++){
+      const missing=[];
+      for(let i=0;i<userPhotos.length;i++) if(!slotLoaded[i]) missing.push(i);
+      if(!missing.length) break;
+      await new Promise(r=>setTimeout(r,2500));
+      await runPool(missing,3);
+    }
   })();
 
   /* ================= 悬浮 / 点击照片放大 ================= */
@@ -3579,7 +3576,7 @@ function bootChristmas(){
     function setupLanes(){
       const H=window.innerHeight,W=window.innerWidth;
       laneCount=W<700?11:16;
-      const top=Math.min(H*0.18,W<700?140:120);
+      const top=W<700?Math.min(160,Math.max(142,H*0.22)):126;
       const bottom=H*0.86;
       laneTops=[];
       for(let i=0;i<laneCount;i++) laneTops.push(top+(bottom-top)*(i/(laneCount-1)));
@@ -3658,7 +3655,7 @@ function bootChristmas(){
     requestAnimationFrame(tick);
   })();
 
-  /* ================= 动画循环  /* ================= 动画循环  /* ================= 动画循环 ================= */
+  /* ================= 动画循环 ================= */
   const clock=new THREE.Clock();
   let elapsed=0;
   let introActive=false,introT=0;
@@ -3707,6 +3704,7 @@ function bootChristmas(){
     }
 
     photoItems.forEach(item=>{
+      if(!item.group.visible) return;
       const isAct=item===activeItem;
       const target=item===activeItem?1:0;
       item.activeAmt+=(target-item.activeAmt)*Math.min(1,dt*(isAct?3.4:4.2));
@@ -3730,7 +3728,8 @@ function bootChristmas(){
         item.group.quaternion.copy(item.baseQuat);
         item.group.rotateZ(sway);
       }
-      const sc=1+ease*1.65;
+      let sc=1+ease*1.65;
+      if(item.appearT<1){ item.appearT=Math.min(1,item.appearT+dt*2.0); const a=1-Math.pow(1-item.appearT,3); sc*=(0.35+0.65*a); }
       item.group.scale.setScalar(sc);
     });
 
@@ -3792,5 +3791,6 @@ function bootChristmas(){
 })();
 
 </script>
+
 </body>
 </html>
