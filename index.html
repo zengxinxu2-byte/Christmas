@@ -2,6 +2,9 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>小红，2027 圣诞快乐呀！🎄</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -22,9 +25,9 @@
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 34%,#14434a 0%,#0a2836 38%,#051422 72%,#020810 100%);color:var(--cream);font-family:"Noto Serif SC","Songti SC",Georgia,serif;user-select:none}
   #scene-container{position:fixed;inset:0;z-index:2;touch-action:none}
-  #danmakuLayer{position:fixed;left:0;top:0;width:50%;height:100%;z-index:1;overflow:hidden;pointer-events:none}
-  .dm-item{position:absolute;left:0;top:0;white-space:nowrap;padding:4px 13px;border-radius:999px;font-size:14px;font-weight:600;letter-spacing:.4px;font-family:"Noto Serif SC","PingFang SC","Microsoft YaHei",serif;will-change:transform;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
-  @media (max-width:640px){#danmakuLayer{width:48%}.dm-item{font-size:12.5px;padding:3px 10px}}
+  #danmakuLayer{position:fixed;left:0;top:0;width:100%;height:50%;z-index:1;overflow:hidden;pointer-events:none}
+  .dm-item{position:absolute;left:0;top:0;white-space:nowrap;padding:4px 13px;border-radius:999px;font-size:14px;font-weight:600;letter-spacing:.4px;font-family:"Noto Serif SC","PingFang SC","Microsoft YaHei",serif;will-change:transform}
+  @media (max-width:640px){#danmakuLayer{width:100%}.dm-item{font-size:12.5px;padding:3px 10px}}
   #scene-container canvas{display:block;width:100%;height:100%;outline:none}
   .stars-bg{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.85}
   .vignette{position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse at 50% 46%,transparent 46%,rgba(1,5,12,.34) 78%,rgba(1,4,10,.72) 100%)}
@@ -3138,49 +3141,30 @@ function bootChristmas(){
   /* ================= 照片卡片系统 ================= */
   const slots=[];
   (function buildSlots(){
-    const LEVELS=16, weights=[];
-    let sumW=0;
+    // 交错砖块式排布：相邻层错开半格填补空隙，共 15+14+13+12+11+10+8+6+5+5 = 99 张
+    const counts=[15,14,13,12,11,10,8,6,5,5];
+    const LEVELS=counts.length;
+    const raw=[];
     for(let l=0;l<LEVELS;l++){
-      const y=1.4+(l/(LEVELS-1))*10.55;
-      const w=treeRadiusAt(y); weights.push(w); sumW+=w;
-    }
-    const counts=weights.map(w=>Math.max(2,Math.floor(w/sumW*99)));
-    let total=counts.reduce((a,b)=>a+b,0);
-    let guard=0;
-    while(total<99 && guard++<500){
-      let best=0,bestScore=-1;
-      for(let l=0;l<LEVELS;l++){
-        const score=weights[l]/(sumW)*99 - counts[l];
-        if(score>bestScore){bestScore=score;best=l;}
-      }
-      counts[best]++;total++;
-    }
-    guard=0;
-    while(total>99 && guard++<500){
-      let best=-1,bestC=2;
-      for(let l=0;l<LEVELS;l++) if(counts[l]>bestC){bestC=counts[l];best=l;}
-      if(best<0) break;
-      counts[best]--;total--;
-    }
-    let idx=0;
-    for(let l=0;l<LEVELS;l++){
-      const y=1.4+(l/(LEVELS-1))*10.55;
+      const y=1.45+(l/(LEVELS-1))*10.55; // 1.45 ~ 12.0，从底部一直到树顶下方
       const n=counts[l];
-      for(let j=0;j<n && idx<99;j++,idx++){
-        const theta=(j/n)*Math.PI*2 + l*2.399963;
-        const r=treeRadiusAt(y)*0.95+0.98;
-        const pos=new THREE.Vector3(Math.cos(theta)*r,y+Math.sin(j*2.3+l)*0.05,Math.sin(theta)*r);
+      for(let j=0;j<n;j++){
+        const theta=(j/n)*Math.PI*2 + (l%2)*(Math.PI/n) + (l%3===0?0.18:0);
+        const r=treeRadiusAt(y)*0.96+1.05;
+        const pos=new THREE.Vector3(Math.cos(theta)*r,y,Math.sin(theta)*r);
         const holder=new THREE.Object3D();
         holder.position.copy(pos);
-        holder.lookAt(pos.x*2,y+0.35,pos.z*2);
-        holder.rotateZ(Math.sin(idx*1.7)*0.08);
-        slots.push({pos,quat:holder.quaternion.clone(),usedBy:null});
+        holder.lookAt(pos.x*2,y+0.2,pos.z*2);
+        holder.rotateZ(Math.sin(j*2.1+l)*0.06);
+        raw.push({pos,quat:holder.quaternion.clone(),usedBy:null});
       }
     }
+    // 重排顺序使前 50 个均匀分布全树上下（38 与 99 互质）
+    for(let k=0;k<raw.length;k++) slots.push(raw[(k*38)%raw.length]);
   })();
 
-  const sharedCardGeo=new THREE.PlaneGeometry(1.44,1.84);
-  const sharedBackGeo=new THREE.BoxGeometry(1.48,1.88,0.036);
+  const sharedCardGeo=new THREE.PlaneGeometry(1.56,1.98);
+  const sharedBackGeo=new THREE.BoxGeometry(1.60,2.02,0.036);
   const sharedStringGeo=new THREE.CylinderGeometry(0.009,0.009,0.62,5);
   const sharedPinGeo=new THREE.SphereGeometry(0.045,10,8);
   const sharedBackMat=new THREE.MeshStandardMaterial({color:0xd9a441,metalness:0.86,roughness:0.24});
@@ -3462,15 +3446,15 @@ function bootChristmas(){
     const firstIdx=[]; for(let i=0;i<FIRST_BATCH;i++) firstIdx.push(i);
     // 首批 50 张加载完成，或最多 9 秒兜底，先到先放行（绝不卡几分钟）
     await Promise.race([
-      runPool(firstIdx,8),
-      new Promise(r=>setTimeout(r,9000))
+      runPool(firstIdx,10),
+      new Promise(r=>setTimeout(r,6500))
     ]);
     revealTree();
 
     // 其余照片在观看期间后台慢慢加载
     const restIdx=[];
     for(let i=0;i<userPhotos.length;i++) if(!slotLoaded[i]) restIdx.push(i);
-    await runPool(restIdx,4);
+    await runPool(restIdx,6);
 
     // 失败/未完成的在后台静默循环重试，直到全部挂上
     for(let round=0;round<30;round++){
@@ -3566,7 +3550,7 @@ function bootChristmas(){
     }catch(e){ toast('保存失败，请重试'); }
   }));
 
-  /* ================= 小红彩色祝福弹幕（原生文字 · 每条不同色 · 左半屏右→左循环） ================= */
+  /* ================= 小红彩色祝福弹幕（上半屏区域 · 屏幕最右→最左 · 每条不同色） ================= */
   (function initDomDanmaku(){
     const DM_TEXTS=["小红天天开心，圣诞快乐。","愿小红岁岁平安，天天开心。","小红圣诞快乐，愿你被世界温柔以待。","祝小红吃得饱饱，睡得香香，天天开心。","小红，2027圣诞快乐，一切顺遂。","愿小红眼有星辰大海，心有繁花似锦。","小红平安喜乐，不止圣诞，不止今年。","祝小红好运连连，烦恼统统清零。","小红圣诞快乐，愿你每天都笑得超甜。","愿小红往后余生，皆是坦途，天天开心。","小红圣诞快乐，我的偏爱永远只给你。","圣诞树下最想许的愿，是小红天天开心。","小红，你是我的圣诞礼物，也是我的岁岁年年。","祝我的小红圣诞快乐，一直做被宠爱的小朋友。","小红圣诞快乐，往后每个冬天我都在你身边。","世间万物都不及小红一笑，圣诞快乐呀。","小红，愿你永远闪闪发光，而我永远为你鼓掌。","只要小红天天开心，每天都是我的圣诞节。","小红圣诞快乐，想把全世界的温柔都打包送给你。","祝小红圣诞快乐，今天比昨天更爱你一点。","小红圣诞快乐，暴富暴美，天天开心！","叮咚！小红的圣诞好运已派送，请查收。","祝小红吃不胖、晒不黑，永远18岁。","小红圣诞快乐，愿你每天都有小确幸。","圣诞老人说，小红今年最乖，必须天天开心。","祝小红钱包鼓鼓，心情美美，圣诞快乐！","小红，今天也要做全宇宙最开心的小仙女。","愿小红的快乐像雪花一样，停都停不下来。","小红圣诞快乐，祝你百事可乐，万事芬达！","圣诞快乐小红，记得多穿点，别冻着我的小宝贝。","小红圣诞快乐，愿你心怀浪漫，不染尘埃。","凛冬散尽，星河长明，愿小红岁岁无忧。","小红，愿你的生活常温暖，日子总是温柔又闪光。","圣诞快乐小红，愿你奔赴的每一场山海都满载星光。","愿小红在每一个平凡的日子里，都能与美好撞个满怀。","小红，祝你三餐四季，温柔有趣，平安喜乐。","圣诞的钟声敲响，愿小红所求皆如愿，所行皆坦途。","小红圣诞快乐，愿你永远保持热爱，奔赴下一场山海。","愿小红被鲜花与掌声簇拥，被温暖与爱意包围。","小红，愿你的世界永远晴空万里，没有阴霾。","小红，平安夜平安，圣诞节快乐。","愿小红：多喜乐，长安宁。","小红圣诞快乐，永远开心，永远自由。","祝小红：身体健康，万事胜意。","小红，2027圣诞快乐，未来可期。","愿小红：有钱有爱，自由自在。","小红圣诞快乐，每天都有好心情。","祝小红：诸事顺遂，喜乐安康。","小红，愿你一生被爱，天天开心。","圣诞快乐小红，往后岁月，我们一起走。"];
     const layer=$('danmakuLayer');
@@ -3574,17 +3558,18 @@ function bootChristmas(){
     let laneCount=0,laneTops=[],laneLast=[],nextLane=0,textIdx=0,spawnAcc=0,lastT=performance.now();
 
     function setupLanes(){
-      const H=window.innerHeight,W=window.innerWidth;
-      laneCount=W<700?11:16;
-      const top=W<700?Math.min(160,Math.max(142,H*0.22)):126;
-      const bottom=H*0.86;
+      const W=window.innerWidth,H=window.innerHeight;
+      const minY=W<700?136:118;
+      const maxY=Math.max(minY+80,H*0.5-22); // 严格位于屏幕上半部分，且避开标题
+      const span=maxY-minY;
+      laneCount=Math.max(4,Math.min(9,Math.floor(span/34)));
       laneTops=[];
-      for(let i=0;i<laneCount;i++) laneTops.push(top+(bottom-top)*(i/(laneCount-1)));
+      for(let i=0;i<laneCount;i++) laneTops.push(laneCount>1?minY+span*(i/(laneCount-1)):minY);
       laneLast=new Array(laneCount).fill(null);
     }
     function colorFor(i){
-      const hue=(i*137.508)%360; // 黄金角分布色相，每条颜色都不同且鲜艳柔和
-      return {text:'hsl('+hue.toFixed(0)+',92%,80%)',bg:'hsla('+hue.toFixed(0)+',60%,18%,0.56)',bd:'hsla('+hue.toFixed(0)+',85%,68%,0.38)'};
+      const hue=(i*137.508)%360;
+      return {text:'hsl('+hue.toFixed(0)+',92%,80%)',bg:'hsla('+hue.toFixed(0)+',60%,18%,0.62)',bd:'hsla('+hue.toFixed(0)+',85%,68%,0.45)'};
     }
     function makeItem(text,lane,x,colorIdx){
       const c=colorFor(colorIdx);
@@ -3594,7 +3579,7 @@ function bootChristmas(){
       el.style.color=c.text;
       el.style.background=c.bg;
       el.style.border='1px solid '+c.bd;
-      el.style.textShadow='0 1px 3px rgba(0,0,0,.7)';
+      el.style.textShadow='0 1px 3px rgba(0,0,0,.75)';
       el.style.top=Math.round(laneTops[lane])+'px';
       el.style.transform='translate3d('+Math.round(x)+'px,0,0)';
       layer.appendChild(el);
@@ -3605,21 +3590,21 @@ function bootChristmas(){
       return it;
     }
     setupLanes();
-    // 初始按轨道均匀错开摆放在屏幕内，打开就能看到自然分布的弹幕
-    const layerW=layer.clientWidth||window.innerWidth*0.5;
+    // 初始在各轨道分散摆一条（均在屏幕内），其余陆续从屏幕最右边缘进入
+    const W0=window.innerWidth;
     for(let l=0;l<laneCount;l++){
       const t=DM_TEXTS[textIdx%DM_TEXTS.length];const ci=textIdx;textIdx++;
-      const x=(l/laneCount)*(layerW*0.88) + layerW*0.08;
+      const x=W0*0.12+(l/laneCount)*W0*0.85;
       makeItem(t,l,x,ci);
     }
     function spawnOne(){
-      const lw=layer.clientWidth||window.innerWidth*0.5;
+      const W=window.innerWidth;
       for(let k=0;k<laneCount;k++){
         const l=(nextLane+k)%laneCount;
         const last=laneLast[l];
-        if(!last || last.x+last.w+46 < lw){
+        if(!last || last.x+last.w+44<W){
           const t=DM_TEXTS[textIdx%DM_TEXTS.length];const ci=textIdx;textIdx++;
-          makeItem(t,l,lw+20,ci);
+          makeItem(t,l,W+20,ci); // 从屏幕最右侧外进入
           nextLane=(l+1)%laneCount;
           return;
         }
@@ -3630,17 +3615,17 @@ function bootChristmas(){
       for(const it of items){
         it.lane=it.lane%laneCount;
         it.el.style.top=Math.round(laneTops[it.lane])+'px';
+        if(it.x>window.innerWidth+40) it.x=window.innerWidth+20;
       }
     });
     function tick(now){
       const dt=Math.min(0.06,Math.max(0,(now-lastT)/1000));lastT=now;
       const W=window.innerWidth;
-      const lw=layer.clientWidth||W*0.5;
-      const speed=W<700?38:72; // 缓慢向右左滚动（像素/秒）
+      const speed=W<700?72:115; // 缓慢右→左滚动速度（像素/秒）
       for(let i=items.length-1;i>=0;i--){
         const it=items[i];
         it.x-=speed*dt;
-        if(it.x+it.w < -30){
+        if(it.x+it.w<-30){ // 一直滚到屏幕最左边缘外才消失
           it.el.remove();
           items.splice(i,1);
         }else{
@@ -3648,14 +3633,14 @@ function bootChristmas(){
         }
       }
       spawnAcc+=dt;
-      const interval=W<700?1.15:0.72;
+      const interval=W<700?1.0:0.65;
       if(spawnAcc>=interval){ spawnAcc=0; spawnOne(); }
       requestAnimationFrame(tick);
     }
     requestAnimationFrame(tick);
   })();
 
-  /* ================= 动画循环 ================= */
+  /* ================= 动画循环 ================= */  /* ================= 动画循环 ================= */
   const clock=new THREE.Clock();
   let elapsed=0;
   let introActive=false,introT=0;
