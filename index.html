@@ -3465,7 +3465,7 @@ function bootChristmas(){
     if(moved<8 && dt<650){
       const hit=raycastPhoto(e.clientX,e.clientY);
       if(hit){
-        if(pinnedItem===hit){ pinnedItem=null; hoverItem=null; toast('照片已恢复原位',1600); }
+        if(pinnedItem===hit){ pinnedItem=null; hoverItem=null; }
         else{
           pinnedItem=hit;
           if(e.pointerType!=='touch') hoverItem=hit;
