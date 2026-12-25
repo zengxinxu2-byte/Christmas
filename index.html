@@ -131,6 +131,7 @@
   /* 右上角上传 */
   .upload-wrap{position:fixed;top:22px;right:24px;z-index:30}
   .upload-main{
+    position:relative;overflow:hidden;
     display:flex;align-items:center;gap:10px;border-radius:999px;padding:12px 20px;cursor:pointer;font-family:inherit;
     border:1px solid rgba(255,229,155,.65);color:#2b1904;font-weight:700;font-size:14px;letter-spacing:1px;
     background:linear-gradient(135deg,#fff0c2,#f3ca69 52%,#d99e35);
@@ -145,9 +146,9 @@
   }
   .upload-menu{
     position:absolute;top:calc(100% + 12px);right:0;width:272px;border-radius:20px;padding:9px;
-    opacity:0;visibility:hidden;transform:translateY(-8px);transition:all .25s cubic-bezier(.2,.8,.2,1);
+    opacity:0;visibility:hidden;pointer-events:none;transform:none;transition:none;
   }
-  .upload-menu.open{opacity:1;visibility:visible;transform:none}
+  .upload-menu.open{opacity:1;visibility:visible;pointer-events:auto}
   .menu-item{
     display:flex;align-items:flex-start;gap:12px;padding:12px 13px;border-radius:14px;cursor:pointer;transition:background .2s;border:none;background:transparent;width:100%;text-align:left;color:var(--cream);font-family:inherit;
   }
@@ -160,6 +161,17 @@
   .menu-item.danger .m-title{color:#ff9aa8}
   .menu-item.danger:hover{background:rgba(216,50,75,.14)}
   .upload-tip{font-size:11px;color:rgba(255,235,190,.6);padding:6px 13px 5px;line-height:1.5}
+
+  .upload-actions{display:flex;align-items:stretch;gap:6px}
+  .upload-caret{
+    width:38px;border-radius:999px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;
+    border:1px solid rgba(255,229,155,.5);background:rgba(10,28,34,.78);color:#ffe6a8;transition:all .2s;
+    box-shadow:0 8px 24px rgba(0,0,0,.3);flex:none;
+  }
+  .upload-caret:hover,.upload-caret.active{background:rgba(244,213,141,.22)}
+  .upload-caret svg{width:16px;height:16px}
+  .native-file-overlay{position:absolute;inset:0;width:100%;height:100%;opacity:0.02;cursor:pointer;font-size:16px;margin:0;padding:0;z-index:3;border:none;background:transparent}
+  .menu-item{position:relative;overflow:hidden}
 
   /* 底部控制栏 */
   .bottom-bar{position:fixed;left:22px;right:22px;bottom:20px;z-index:20;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;pointer-events:none}
@@ -219,19 +231,22 @@
     .title-sub{letter-spacing:3px;font-size:10px}
   }
   @media (max-width:640px){
-    .music-wrap{top:12px;left:12px;gap:7px}
-    .music-disc-btn{width:48px;height:48px}
-    .music-meta{display:none}
+    .music-wrap{top:10px;left:10px;gap:6px}
+    .music-disc-btn{width:44px;height:44px}
+    .music-meta{display:block;padding:6px 10px;min-width:0;border-radius:12px}
+    .music-title{font-size:11px;letter-spacing:.4px}
+    .music-sub{font-size:10px;max-width:122px;margin-top:2px}
     .icon-mini{width:32px;height:32px;border-radius:10px}
     .music-popover{top:70px;left:12px}
-    .upload-wrap{top:12px;right:12px}
-    .upload-main{padding:10px 13px;font-size:12px;gap:6px}
-    .upload-main svg{width:16px;height:16px}
+    .upload-wrap{top:10px;right:10px}
+    .upload-main{padding:10px 12px;font-size:12px;gap:5px}
+    .upload-main svg{width:15px;height:15px}
+    .upload-caret{width:32px}
     .count-pill{height:19px;min-width:19px;font-size:11px;padding:0 5px}
-    .upload-menu{width:250px}
-    .title-block{top:56px;width:92vw}
+    .upload-menu{width:248px}
+    .title-block{top:72px;width:92vw}
     .title-eyebrow{font-size:8px;letter-spacing:3px}
-    .title-main{font-size:30px}
+    .title-main{font-size:28px}
     .title-sub{font-size:10px;letter-spacing:4px}
     .dock-btn{padding:8px 10px;font-size:11px;gap:5px}
     #toastContainer{top:120px}
@@ -267,36 +282,43 @@
   <div class="title-sub">星 河 璀 璨 · 圣 诞 快 乐</div>
 </div>
 
-<!-- 右上角：上传图片 -->
+<!-- 右上角：上传图片（点主按钮直接选照片，右侧小箭头展开更多选项） -->
 <div class="upload-wrap">
-  <button class="upload-main" id="uploadBtn">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
-    <span>上传图片</span>
-    <span class="count-pill" id="photoCountBadge">0</span>
-  </button>
+  <div class="upload-actions">
+    <div class="upload-main" id="uploadBtn" title="直接选择照片上传（单次最多100张）">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+      <span>上传图片</span>
+      <span class="count-pill" id="photoCountBadge">0</span>
+      <input type="file" id="photoInput" class="native-file-overlay" accept="image/*" multiple aria-label="上传图片">
+    </div>
+    <button type="button" class="upload-caret" id="uploadMenuBtn" aria-label="更多上传选项" title="文件夹上传 / 清空等更多选项">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+  </div>
   <div class="upload-menu glass" id="uploadMenu">
-    <button class="menu-item" id="choosePhotosBtn">
-      <div class="m-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-6 6"/></svg></div>
-      <div><div class="m-title">选择图片</div><div class="m-desc">可一次多选，单次最多 100 张</div></div>
-    </button>
-    <button class="menu-item" id="chooseFolderBtn">
+    <div class="menu-item" id="choosePhotosBtn" role="button">
+      <div class="m-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 15-5-5-6 6"/></svg></div>
+      <div><div class="m-title">选择图片</div><div class="m-desc">手机相册 / 电脑文件多选，单次最多 100 张</div></div>
+      <input type="file" id="menuPhotoInput" class="native-file-overlay" accept="image/*" multiple aria-label="选择图片">
+    </div>
+    <div class="menu-item" id="chooseFolderBtn" role="button">
       <div class="m-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M12 11v6m-3-3h6"/></svg></div>
-      <div><div class="m-title">上传整个文件夹</div><div class="m-desc">自动遍历子文件夹，只读取图片</div></div>
-    </button>
-    <button class="menu-item" id="demoPhotosBtn">
+      <div><div class="m-title">上传整个文件夹</div><div class="m-desc">建议电脑浏览器使用；手机请直接点上方「上传图片」</div></div>
+      <input type="file" id="folderInput" class="native-file-overlay" webkitdirectory directory multiple aria-label="上传整个文件夹">
+    </div>
+    <button type="button" class="menu-item" id="demoPhotosBtn">
       <div class="m-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 3 2.2 5.3L20 10l-5.8 1.7L12 17l-2.2-5.3L4 10l5.8-1.7Z"/></svg></div>
       <div><div class="m-title">示例照片预览</div><div class="m-desc">先生成 12 张冬日主题卡片看看挂满的效果</div></div>
     </button>
-    <div class="menu-tip upload-tip">也可以直接把照片或文件夹拖进页面里 · 最多展示最新 100 张</div>
+    <div class="menu-tip upload-tip">电脑上也可直接把照片或文件夹拖进页面 · 最多展示最新 100 张</div>
     <div class="menu-divider"></div>
-    <button class="menu-item danger" id="clearPhotosBtn">
+    <button type="button" class="menu-item danger" id="clearPhotosBtn">
       <div class="m-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13"/></svg></div>
       <div><div class="m-title" id="clearBtnLabel">清空照片，恢复装饰卡</div><div class="m-desc">只移除照片，保留树上彩灯与挂饰</div></div>
     </button>
   </div>
 </div>
-<input type="file" id="photoInput" accept="image/*" multiple style="display:none">
-<input type="file" id="folderInput" webkitdirectory directory multiple style="display:none">
+<audio id="bgm" src="./Merry%20Christmas.mp3" preload="auto" playsinline webkit-playsinline></audio>
 
 <div id="activePhotoLabel" class="glass"></div>
 
@@ -324,7 +346,7 @@
 <div id="dropOverlay">
   <div class="big">Merry Christmas</div>
   <div class="cn">松开鼠标，把照片挂满圣诞树</div>
-  <div class="sub">支持多选与整个文件夹 · 单次最多 100 张 · 只读取图片（拖入 MP3 也可设置背景音乐）</div>
+  <div class="sub">支持多选与整个文件夹 · 单次最多 100 张 · 只读取图片</div>
 </div>
 
 <div id="toastContainer"></div>
@@ -2390,65 +2412,91 @@ function bootChristmas(){
   }
 
   /* ================= 音乐播放器（本地音轨 · 仅播放/暂停） ================= */
-  const audio=new Audio();
-  audio.volume=0.85;
+  const audio=$('bgm');
+  audio.muted=false;
+  audio.volume=1;
   audio.preload='auto';
   const tracks=[
-    {src:'./Merry%20Christmas.m4a',title:'Merry Christmas',sub:'陈奕迅 · 圣诞结'},
-    {src:'./Lonely%20Christmas.m4a',title:'Lonely Christmas',sub:'陈奕迅 · Lonely Christmas'}
+    {src:'./Merry%20Christmas.mp3',title:'Merry Christmas'},
+    {src:'./Lonely%20Christmas.mp3',title:'Lonely Christmas'}
   ];
-  let trackIdx=0,playIntent=true,firstGestureDone=false;
+  let trackIdx=0,playIntent=true,lastMusicToggleAt=0;
   const musicWrap=$('musicWrap'),musicSub=$('musicSub'),musicTrackTitle=$('musicTrackTitle');
 
-  function loadTrack(i){
-    trackIdx=i%tracks.length;
-    audio.src=tracks[trackIdx].src;
-    musicTrackTitle.textContent=tracks[trackIdx].title;
-  }
   function updateMusicUI(){
     const playing=!audio.paused && !audio.ended;
     musicWrap.classList.toggle('playing',playing);
     $('musicDiscBtn').setAttribute('aria-label',playing?'暂停背景音乐':'播放背景音乐');
     $('musicDiscBtn').title=playing?'点击暂停背景音乐':'点击播放背景音乐';
     if(playing) musicSub.textContent='陈奕迅 · 正在播放';
-    else if(playIntent) musicSub.textContent='陈奕迅 · 轻触任意处开启音乐';
+    else if(playIntent) musicSub.textContent='点唱片开启音乐';
     else musicSub.textContent='陈奕迅 · 已暂停';
+  }
+  function playNow(){
+    try{
+      const p=audio.play();
+      if(p && typeof p.then==='function') p.then(updateMusicUI).catch(updateMusicUI);
+      else updateMusicUI();
+    }catch(e){ updateMusicUI(); }
   }
   audio.addEventListener('play',updateMusicUI);
   audio.addEventListener('playing',updateMusicUI);
   audio.addEventListener('pause',updateMusicUI);
   audio.addEventListener('ended',()=>{
-    loadTrack(trackIdx+1);
-    if(playIntent) audio.play().catch(()=>{});
+    trackIdx=(trackIdx+1)%tracks.length;
+    musicTrackTitle.textContent=tracks[trackIdx].title;
+    audio.src=tracks[trackIdx].src;
+    audio.load();
+    if(playIntent) playNow();
   });
-  audio.addEventListener('error',()=>{ musicSub.textContent='陈奕迅 · 音频文件未就绪'; });
+  audio.addEventListener('error',()=>{ musicSub.textContent='音频加载失败'; });
 
   function toggleMusic(e){
     if(e) e.stopPropagation();
+    const now=performance.now();
+    if(now-lastMusicToggleAt<350) return;
+    lastMusicToggleAt=now;
     if(!audio.paused && !audio.ended){ playIntent=false; audio.pause(); }
-    else{ playIntent=true; audio.play().then(updateMusicUI).catch(()=>updateMusicUI()); }
+    else{ playIntent=true; playNow(); }
     updateMusicUI();
   }
   $('musicDiscBtn').addEventListener('click',toggleMusic);
   $('musicMeta').addEventListener('click',toggleMusic);
 
+  // 手机/iOS/微信浏览器：在每次真实用户手势中同步尝试恢复播放，直到成功播放为止
   function unlockAudio(e){
     if(e && e.target && e.target.closest && e.target.closest('.music-wrap')) return;
-    if(playIntent && audio.paused) audio.play().catch(()=>{});
+    if(playIntent && audio.paused) playNow();
   }
-  window.addEventListener('pointerdown',unlockAudio,true);
-  window.addEventListener('touchstart',unlockAudio,true);
-  window.addEventListener('keydown',unlockAudio,true);
+  ['pointerdown','touchstart','touchend','click','keydown'].forEach(evt=>{
+    document.addEventListener(evt,unlockAudio,true);
+  });
 
-  loadTrack(0);
-  audio.play().then(updateMusicUI).catch(()=>updateMusicUI());
+  // 微信内置浏览器专用解锁
+  function unlockWechat(){
+    if(playIntent && audio.paused) playNow();
+  }
+  if(typeof window.WeixinJSBridge!=='undefined'){
+    try{ window.WeixinJSBridge.invoke('getNetworkType',{},unlockWechat); }catch(e){ unlockWechat(); }
+  }else{
+    document.addEventListener('WeixinJSBridgeReady',unlockWechat,false);
+  }
+
+  playNow();
   updateMusicUI();
+  setTimeout(()=>{
+    if(audio.paused && playIntent){
+      musicSub.textContent='点唱片开启音乐';
+      toast('🎵 浏览器限制自动出声，点左上角唱片（或点一下屏幕）即可播放音乐',5000);
+    }
+  },1500);
+
 
   /* ================= 3D 场景 ================= */
   const container=$('scene-container');
   const isMobile=(window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || ('ontouchstart' in window && window.innerWidth<700);
   const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:true});
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,isMobile?1.5:2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,isMobile?1.25:2));
   renderer.setSize(window.innerWidth,window.innerHeight);
   renderer.toneMapping=THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure=1.06;
@@ -3394,11 +3442,6 @@ function bootChristmas(){
     if(processing) return;
     const all=Array.from(fileList||[]);
     const images=all.filter(isImageFile).sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
-    const audios=all.filter(f=>(f.type&&f.type.startsWith('audio/'))||/\.(mp3|m4a|wav|flac|ogg)$/i.test(f.name));
-    if(audios.length && !images.length){
-      await applyCustomAudio(audios[0]);
-      return;
-    }
     if(!images.length){
       toast(all.length? '未检测到图片文件，已自动忽略非图片内容' : '没有选择文件');
       return;
@@ -3441,18 +3484,28 @@ function bootChristmas(){
     }
   }
 
-  let uploadMenuOpenedAt=0,uploadBtnLastClick=0;
-  $('uploadBtn').addEventListener('click',e=>{
+  let uploadMenuOpenedAt=0,lastMenuBtnAt=0;
+  // 原生 <input type="file"> 透明铺满按钮/菜单项，用户手指直接点在输入框上，无需 JS 模拟点击
+  document.querySelectorAll('.native-file-overlay').forEach(inp=>{
+    inp.addEventListener('click',e=>e.stopPropagation());
+  });
+  $('uploadMenuBtn').addEventListener('click',e=>{
     e.stopPropagation();
     const now=performance.now();
-    if(now-uploadBtnLastClick<380) return;
-    uploadBtnLastClick=now;
+    if(now-lastMenuBtnAt<280) return;
+    lastMenuBtnAt=now;
     const menu=$('uploadMenu');
-    if(menu.classList.contains('open')) menu.classList.remove('open');
-    else{ menu.classList.add('open'); uploadMenuOpenedAt=now; }
+    const willOpen=!menu.classList.contains('open');
+    menu.classList.toggle('open',willOpen);
+    $('uploadMenuBtn').classList.toggle('active',willOpen);
+    if(willOpen) uploadMenuOpenedAt=now;
   });
-  $('choosePhotosBtn').addEventListener('click',()=>{ $('uploadMenu').classList.remove('open'); openFilePicker($('photoInput')); });
-  $('chooseFolderBtn').addEventListener('click',()=>{ $('uploadMenu').classList.remove('open'); openFilePicker($('folderInput')); });
+  document.addEventListener('click',e=>{
+    if(e.target.closest && e.target.closest('.upload-wrap')) return;
+    if(performance.now()-uploadMenuOpenedAt<350) return;
+    $('uploadMenu').classList.remove('open');
+    $('uploadMenuBtn').classList.remove('active');
+  });
   $('demoPhotosBtn').addEventListener('click',dedupeClick(async()=>{
     $('uploadMenu').classList.remove('open');
     const files=[];
@@ -3492,10 +3545,17 @@ function bootChristmas(){
     handleIncomingFiles(files,'示例照片');
   },1500));
   $('photoInput').addEventListener('change',e=>{
+    $('uploadMenu').classList.remove('open');$('uploadMenuBtn').classList.remove('active');
+    if(e.target.files.length) handleIncomingFiles(e.target.files,'图片上传');
+    e.target.value='';
+  });
+  $('menuPhotoInput').addEventListener('change',e=>{
+    $('uploadMenu').classList.remove('open');$('uploadMenuBtn').classList.remove('active');
     if(e.target.files.length) handleIncomingFiles(e.target.files,'批量上传');
     e.target.value='';
   });
   $('folderInput').addEventListener('change',e=>{
+    $('uploadMenu').classList.remove('open');$('uploadMenuBtn').classList.remove('active');
     if(e.target.files.length) handleIncomingFiles(e.target.files,'文件夹上传');
     e.target.value='';
   });
@@ -3778,6 +3838,8 @@ function bootChristmas(){
     document.getElementById("loaderSub").textContent="初始化失败："+err.message;
   }
 })();
+
+</script>
 </script>
 </body>
 </html>
